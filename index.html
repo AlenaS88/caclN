@@ -206,6 +206,23 @@
     .proposal-card .card-head { gap: 12px; }
     .proposal-card .card-head .btn { flex: 0 0 auto; min-height: 34px; padding: 6px 10px; font-size: .78rem; }
     .copy-one { min-height: 30px; padding: 5px 8px; white-space: nowrap; }
+    .page-scroll-controls { display: none; }
+    .page-scroll-button {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 50%;
+      color: #fff;
+      background: var(--green-dark);
+      box-shadow: 0 4px 14px rgba(7, 59, 58, .24);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .page-scroll-button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
     .status { min-height: 20px; margin-top: 8px; color: var(--green); font-size: 12px; font-weight: 700; }
     .footer-note { margin-top: 20px; color: var(--muted); font-size: 12px; text-align: center; }
     .note-card, .compact-card { box-shadow: none; }
@@ -234,6 +251,15 @@
       .collapsed-option .price { padding-left: 5px; font-size: .62rem; }
     }
     @media (max-width: 960px) {
+      .page-scroll-controls {
+        position: fixed;
+        z-index: 1000;
+        right: max(14px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
       .offer-table:not(.has-expanded-groups) .collapsed-table-head-row { display: none; }
       .table-scroll .offer-table:not(.has-expanded-groups) { min-width: 0; }
       .collapsed-group { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
@@ -475,6 +501,10 @@
     </div>
     <p class="footer-note">Файл працює локально у браузері. Для спільної роботи його можна розмістити на внутрішньому або публічному веб-сервері.</p>
   </main>
+  <nav class="page-scroll-controls" aria-label="Прокрутка сторінки">
+    <button class="page-scroll-button" type="button" aria-label="Прокрутити вгору" title="Вгору" data-page-scroll="top">↑</button>
+    <button class="page-scroll-button" type="button" aria-label="Прокрутити вниз" title="Вниз" data-page-scroll="bottom">↓</button>
+  </nav>
 
   <script>
     const BASE_INSURERS = [
@@ -860,7 +890,7 @@
       // Keep client-facing offer lines unnumbered and separated by one blank line.
       const list = selected.map(offerLabel).join('\n\n');
       return {
-        short: addSignature(`${greeting}!\n\n${contractSentence}\n\n${introShort}\n\nНайвигідніший варіант: ${offerLabel(best)}.`),
+        short: addSignature(`${greeting}!\n\n${contractSentence}\n\n${introShort}\n${offerLabel(best)}.`),
         detailed: addSignature(`${greeting}!\n\n${contractSentence}\n\n${introDetailed}\n\n${list}\n\nНайкращий за ціною варіант: ${offerLabel(best)}.`)
       };
     }
@@ -1414,6 +1444,10 @@
       render();
     }
     document.querySelectorAll('.copy-one').forEach((button) => button.addEventListener('click', () => copyText(buildTexts()[button.dataset.variant])));
+    document.querySelectorAll('[data-page-scroll]').forEach((button) => button.addEventListener('click', () => {
+      const top = button.dataset.pageScroll === 'top' ? 0 : document.documentElement.scrollHeight;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }));
     $('copyAllBtn').addEventListener('click', () => { const texts = buildTexts(); copyText(`ПРОПОЗИЦІЯ 1\n${texts.short}\n\nПРОПОЗИЦІЯ 2\n${texts.detailed}`); });
     $('exportDataBtn').addEventListener('click', saveBackupFile);
     $('importDataBtn').addEventListener('click', () => $('importDataInput').click());
