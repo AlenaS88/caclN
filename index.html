@@ -860,7 +860,7 @@
       // Keep client-facing offer lines unnumbered and separated by one blank line.
       const list = selected.map(offerLabel).join('\n\n');
       return {
-        short: addSignature(`${greeting}!\n\n${contractSentence}\n\n${introShort}\n\nНайвигідніший варіант: ${offerLabel(best)}.\nТакож доступно варіантів: ${selected.length}.`),
+        short: addSignature(`${greeting}!\n\n${contractSentence}\n\n${introShort}\n\nНайвигідніший варіант: ${offerLabel(best)}.`),
         detailed: addSignature(`${greeting}!\n\n${contractSentence}\n\n${introDetailed}\n\n${list}\n\nНайкращий за ціною варіант: ${offerLabel(best)}.`)
       };
     }
