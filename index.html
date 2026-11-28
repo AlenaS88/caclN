@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#12372a" />
+  <meta name="theme-color" content="#073b3a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
@@ -11,111 +11,159 @@
   <title>Наталія Таталія PRO</title>
   <style>
     :root {
-      --ink: #18342b;
-      --muted: #6e7f78;
-      --line: #dbe7df;
-      --paper: #fffdf8;
-      --cream: #f4f6ee;
-      --green: #176b4b;
-      --green-dark: #12372a;
-      --mint: #dcf3e8;
-      --yellow: #fff0a8;
-      --coral: #ff8c68;
-      --shadow: 0 10px 28px rgba(25, 52, 43, .08);
-      --radius: 12px;
+      --ink: #18383a;
+      --muted: #778587;
+      --line: #e1e7e7;
+      --paper: #ffffff;
+      --cream: #f5f7f7;
+      --green: #08736e;
+      --green-dark: #073b3a;
+      --mint: #e8f3f1;
+      --yellow: #fff0e9;
+      --coral: #f4775b;
+      --shadow: 0 3px 14px rgba(12, 50, 48, .045);
+      --radius: 8px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 0%, rgba(255, 240, 168, .55), transparent 28rem),
-        radial-gradient(circle at 100% 8%, rgba(220, 243, 232, .8), transparent 30rem),
-        var(--cream);
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      background: var(--cream);
+      font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
-    .shell { width: min(1500px, 100%); margin: 0 auto; padding: 14px; }
-    .hero { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 10px; }
-    h1 { margin: 0; color: var(--green-dark); font-family: Georgia, serif; font-size: 1.35rem; line-height: 1.05; letter-spacing: 0; }
-    .workbench { display: grid; grid-template-columns: minmax(720px, 1fr) 390px; gap: 12px; align-items: start; }
-    .stack { display: grid; gap: 14px; }
-    .card { overflow: hidden; border: 1px solid rgba(24, 52, 43, .08); border-radius: var(--radius); background: rgba(255, 253, 248, .92); box-shadow: var(--shadow); }
-    .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-    .card-head h2 { margin: 0; color: var(--green-dark); font-family: Georgia, serif; font-size: 1rem; }
-    .card-body { padding: 12px; }
-    .badge { padding: 5px 8px; border-radius: 99px; color: var(--green); background: var(--mint); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .shell { width: min(1700px, 100%); margin: 0 auto; padding: 14px 20px 22px; }
+    .hero { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin: -14px -20px 10px; padding: 8px 20px; color: #fff; background: var(--green-dark); border-bottom: 2px solid var(--coral); }
+    h1 { margin: 0; color: #fff; font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 1.35rem; line-height: 1.2; font-weight: 700; letter-spacing: 0; }
+    .workbench { display: grid; grid-template-columns: minmax(720px, 1fr) 390px; gap: 18px; align-items: start; }
+    .stack { display: grid; gap: 16px; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+    .workbench > section.card { border-top: 3px solid var(--green-dark); }
+    .workbench > .summary-column > .card:first-child { border-top: 3px solid var(--coral); }
+    .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { margin: 0; color: var(--green-dark); font-size: 1rem; font-weight: 700; }
+    .card-body { padding: 16px; }
+    .badge { padding: 5px 8px; border-radius: 5px; color: var(--green-dark); background: var(--mint); font-size: 10px; font-weight: 750; white-space: nowrap; }
     .field { display: grid; gap: 5px; margin-bottom: 0; }
     label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: #fff; outline: 0; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; outline: 0; }
     input, select { min-height: 36px; padding: 7px 9px; }
+    select { color: #18383a; font-size: 14px; font-weight: 600; }
+    select option { color: #18383a; background: #fff; font-size: 14px; font-weight: 500; }
     textarea { min-height: 190px; padding: 14px; line-height: 1.5; resize: vertical; }
-    input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(23, 107, 75, .12); }
+    input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(8, 115, 110, .12); }
     .hint { color: var(--muted); font-size: 12px; line-height: 1.4; }
     .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
-    .btn { min-height: 36px; padding: 7px 11px; border: 0; border-radius: 10px; color: white; background: var(--green); font-size: .84rem; font-weight: 800; transition: transform .15s ease, box-shadow .15s ease; }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(23, 107, 75, .2); }
-    .btn.secondary { color: var(--ink); background: var(--mint); }
+    .btn { min-height: 36px; padding: 7px 11px; border: 0; border-radius: 5px; color: white; background: var(--green-dark); font-size: .84rem; font-weight: 750; transition: background .15s ease, box-shadow .15s ease; }
+    .btn:hover { background: var(--green); box-shadow: 0 4px 12px rgba(7, 59, 58, .16); }
+    .btn.secondary { color: var(--green-dark); background: var(--mint); }
     .btn.light { color: var(--ink); border: 1px solid var(--line); background: white; box-shadow: none; }
-    .btn.danger { color: #7b301f; background: #ffe0d5; }
-    .input-strip { margin-bottom: 12px; }
-    .input-row { display: grid; grid-template-columns: minmax(220px, 1.55fr) minmax(130px, .8fr) minmax(130px, .8fr) auto; gap: 10px; align-items: end; }
+    .btn.danger { color: #8f3929; background: #fff0e9; }
+    .input-strip { margin-bottom: 10px; }
+    .input-strip .card-head { background: #fff; }
+    .input-strip .card-head { min-height: 38px; padding: 7px 12px; }
+    .input-strip .card-head h2 { font-size: .92rem; }
+    .input-strip .card-body { padding: 9px 12px; }
+    .input-row { display: grid; grid-template-columns: minmax(190px, 1.4fr) minmax(120px, .75fr) minmax(128px, .8fr) auto; gap: 8px; align-items: end; }
     .input-row .toolbar { align-self: end; }
-    .offer-add-bar { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 8px; align-items: end; padding: 9px 12px; border-bottom: 1px solid var(--line); background: #fbfdf8; }
-    .offer-add-bar .field { margin: 0; }
-    .offer-add-bar .btn { min-height: 34px; }
-    .offer-add-status { grid-column: 1 / -1; min-height: 15px; margin: 0; color: var(--muted); font-size: 10px; }
+    .input-strip label { font-size: 9px; }
+    .input-strip input { min-height: 32px; padding: 5px 8px; font-size: .82rem; }
+    .input-strip .toolbar { gap: 5px; }
+    .input-strip .toolbar .btn { min-height: 32px; padding: 5px 8px; font-size: .74rem; white-space: nowrap; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .quick-add { display: grid; grid-template-columns: minmax(190px, 1fr) auto; gap: 8px; align-items: end; }
     .custom-insurer-row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto; gap: 10px; align-items: end; padding: 0 12px 12px; }
+    .custom-insurer-row .field:last-child { grid-template-rows: 52px 16px; align-items: end; }
+    .custom-insurer-row .field:last-child .btn { grid-row: 1; align-self: end; transform: translateY(18px); }
+    .custom-insurer-row .field:last-child .custom-insurer-status { grid-row: 2; }
     .custom-insurer-row input[type="file"] { min-height: 36px; padding: 7px; font-size: .78rem; }
     .custom-insurer-status { min-height: 16px; margin: 0; color: var(--muted); font-size: 10px; }
     .toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
-    .table-scroll { max-height: 780px; overflow: auto; }
+    .table-scroll { max-height: 820px; overflow: auto; }
+    .table-scroll table { min-width: 760px; }
+    .insurer-jump { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; overflow: hidden; padding: 7px 9px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.97); }
+    .insurer-jump-button { display: grid; flex: 0 0 94px; place-items: center; min-height: 48px; padding: 5px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; }
+    .insurer-jump-button:hover, .insurer-jump-button:focus-visible { border-color: var(--green); background: #e2f3f0; outline: 0; }
+    .insurer-jump-button.is-active { border-color: var(--green-dark); background: #d6ece8; box-shadow: inset 0 0 0 1px var(--green-dark); }
+    .insurer-jump-button img { display: block; width: 82px; height: 36px; object-fit: contain; }
+    .insurer-jump-placeholder { color: var(--muted); font-size: 10px; font-weight: 700; text-align: center; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-    th { position: sticky; top: 0; z-index: 1; color: var(--muted); background: #f8fbf4; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
+    th { position: sticky; top: 0; z-index: 1; color: var(--muted); background: #f6f8f8; font-size: 10px; letter-spacing: 0; text-transform: uppercase; }
     tbody tr.selected { background: linear-gradient(90deg, rgba(220, 243, 232, .85), rgba(255,255,255,.2)); }
-    tbody tr:hover { background: #f5fbf5; }
-    .check { width: 19px; height: 19px; accent-color: var(--green); }
-    .company { min-width: 220px; font-weight: 800; }
+    tbody tr.group-hover td { background: #e2f3f0 !important; }
+    tbody tr.jump-active td { background: #d6ece8 !important; }
+    tbody tr.jump-active td:first-child { border-left: 3px solid var(--green); }
+    .check { width: 19px; height: 19px; accent-color: var(--coral); }
+    .company { min-width: 205px; font-weight: 800; }
     .company-name { display: block; color: var(--green-dark); font-size: .86rem; line-height: 1.12; }
-    .category-input { display: block; width: min(100%, 170px); min-height: 22px; margin: 0 0 2px; padding: 1px 3px; border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; color: var(--muted); background: transparent; font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .category-input { display: block; width: min(100%, 190px); min-height: 28px; margin: 0 0 2px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; color: #334d4d; background: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
     .category-input:focus { border-color: var(--green); box-shadow: none; }
     .company-logo-slot { display: flex; align-items: center; justify-content: flex-start; width: 120px; height: 36px; margin-top: 3px; overflow: hidden; }
     .company-logo { display: block; width: 112px; height: 32px; object-fit: contain; object-position: left center; }
     .logo-placeholder { display: block; width: 112px; height: 32px; }
-    .company-topline { display: flex; align-items: flex-start; gap: 4px; }
-    .collapse-toggle { flex: 0 0 auto; width: 24px; min-height: 24px; padding: 2px 0; border: 1px solid var(--line); border-radius: 7px; color: var(--green); background: rgba(255,255,255,.75); font-size: 15px; font-weight: 900; line-height: 1; }
+    .company-topline { position: relative; display: block; min-height: 32px; padding-left: 59px; }
+    .company-topline .group-tools { position: absolute; top: 0; left: 0; }
+    .company-topline .category-input { width: min(100%, 320px); max-width: 320px; margin: 0; }
+    .company-identity { display: flex; width: max-content; max-width: calc(100% - 59px); gap: 10px; align-items: center; margin: 4px 0 0 59px; }
+    .company-identity .company-name { min-width: 0; }
+    .company-identity .company-logo-slot { flex: 0 0 120px; margin: 0; }
+    .group-tools { display: grid; grid-template-columns: 25px 25px; grid-template-rows: 25px 25px; gap: 3px; align-items: center; }
+    .collapse-toggle, .clone-group-btn, .delete-group-btn { flex: 0 0 auto; width: 25px; min-height: 25px; padding: 2px 0; border: 1px solid var(--line); border-radius: 5px; color: var(--green); background: white; font-size: 15px; font-weight: 900; line-height: 1; }
+    .collapse-toggle { grid-column: 1; grid-row: 1 / span 2; height: 53px; }
+    .clone-group-btn { color: var(--green-dark); font-size: 14px; }
+    .delete-group-btn { grid-column: 2; grid-row: 2; color: #a33b31; font-size: 17px; }
+    .group-tools .clone-group-btn { grid-column: 2; grid-row: 1; }
     .company-topline .category-input { flex: 1; margin-top: 1px; }
-    tbody tr.group-base td { background: #fffdf8; }
-    tbody tr.group-alt td { background: #edf7ee; }
-    tbody tr.selected td { background: linear-gradient(90deg, rgba(220, 243, 232, .95), rgba(255,255,255,.35)); }
-    tbody tr.group-alt:hover td, tbody tr.group-base:hover td { background: #e3f2e5; }
-    .group-collapsed td { padding: 7px 8px; }
-    .collapsed-group { display: grid; grid-template-columns: 28px minmax(220px, 1fr) auto; gap: 8px; align-items: center; }
-    .collapsed-company { display: grid; grid-template-columns: minmax(150px, 1fr) 120px; gap: 8px; align-items: center; }
-    .collapsed-company .company-name { grid-column: 1; }
-    .collapsed-company .category-input { grid-column: 1; grid-row: 2; width: 100%; }
-    .collapsed-company .company-logo-slot { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-    .collapsed-meta { color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
-    .cell-input { min-height: 30px; padding: 5px 7px; font-size: .82rem; }
+    tbody tr.group-base td { background: #fff; }
+    tbody tr.group-alt td { background: #f7f9f9; }
+    tbody tr.selected td { background: #edf7f4; }
+    tbody tr.group-alt:hover td, tbody tr.group-base:hover td { background: #f1f7f6; }
+    .group-collapsed td { padding: 5px 8px; }
+    .offer-table .expanded-table-head { display: none; }
+    .offer-table.has-expanded-groups .collapsed-table-head-row { display: none; }
+    .offer-table.has-expanded-groups .expanded-table-head { display: table-row; }
+    .collapsed-table-head { display: grid; grid-template-columns: minmax(500px, 1fr) 94px 140px 140px; gap: 4px; align-items: center; width: 100%; min-width: 0; }
+    .collapsed-head-option { display: grid; grid-template-columns: 54px 18px 64px; gap: 2px; align-items: center; }
+    .collapsed-head-option span:last-child { text-align: right; }
+    .collapsed-group { display: grid; grid-template-columns: 54px minmax(0, 1fr) 372px; gap: 6px; align-items: center; }
+    .collapsed-company { display: grid; grid-template-columns: 230px 72px minmax(130px, 1fr); gap: 4px; align-items: center; min-width: 0; }
+    .collapsed-company .company-name { grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .collapsed-company .category-input { grid-column: 3; grid-row: 1; width: calc(100% - 38px); min-width: 0; margin: 0; }
+    .collapsed-company .company-logo-slot { grid-column: 2; grid-row: 1; width: 72px; height: 32px; margin: 0; }
+    .collapsed-company .company-logo, .collapsed-company .logo-placeholder { width: 70px; height: 28px; }
+    .collapsed-quick { display: grid; grid-template-columns: 94px 140px 140px; gap: 4px; align-items: center; }
+    .collapsed-option { display: grid; grid-template-columns: 54px 18px 64px; gap: 2px; align-items: center; }
+    .collapsed-option .discount-control { width: 100%; min-width: 0; }
+    .collapsed-option .check { width: 17px; height: 17px; justify-self: center; }
+    .collapsed-quick .cell-input { min-height: 28px; padding: 4px 6px; font-size: .76rem; }
+    .collapsed-quick .check { justify-self: center; }
+    .collapsed-option .discount-input { width: 54px; min-width: 0; padding-inline: 3px; text-align: center; }
+    .collapsed-option .price { min-width: 0; padding-left: 7px; box-sizing: border-box; font-size: .68rem; text-align: left; white-space: nowrap; }
+    .cell-input { min-height: 32px; padding: 5px 7px; font-size: .84rem; }
     .amount-cell { min-width: 116px; }
-    .discount-cell { min-width: 92px; }
-    .price { color: var(--green); font-size: .88rem; font-weight: 900; white-space: nowrap; }
-    .discount { display: inline-block; padding: 5px 7px; border-radius: 8px; color: #7b5c00; background: var(--yellow); font-weight: 900; white-space: nowrap; }
-    .icon-btn { min-height: 32px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: white; }
+    .discount-cell { min-width: 92px; padding-top: 4px; padding-bottom: 4px; }
+    .discount-cell .cell-input { min-height: 29px; }
+    .discount-control { position: relative; min-width: 78px; }
+    .discount-quick { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 5px); display: flex; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 5px 16px rgba(7, 59, 58, .14); transform: translateX(-50%); white-space: nowrap; }
+    .discount-quick[hidden] { display: none; }
+    .discount-quick button { min-width: 27px; min-height: 28px; padding: 3px 5px; border: 0; border-radius: 4px; color: var(--green-dark); background: #f2f7f6; font-size: 12px; font-weight: 700; }
+    .discount-quick button:hover, .discount-quick button:focus-visible { color: #fff; background: var(--green); }
+    .price { color: var(--green-dark); font-size: .88rem; font-weight: 800; white-space: nowrap; }
+    .discount { display: inline-block; padding: 5px 7px; border-radius: 5px; color: #8f3929; background: var(--yellow); font-weight: 800; white-space: nowrap; }
+    .icon-btn { min-height: 32px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: white; }
     .empty { padding: 28px 12px; color: var(--muted); text-align: center; }
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat { padding: 10px; border-radius: 10px; background: var(--mint); }
-    .stat.highlight { background: var(--yellow); }
+    .stat { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #f7f9f9; }
+    .stat.highlight { background: #fff5f1; border-color: #f8ded5; }
     .stat small { display: block; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
-    .stat strong { display: block; margin-top: 4px; color: var(--green-dark); font-family: Georgia, serif; font-size: 1.25rem; }
-    .selected-list { display: grid; gap: 9px; }
-    .selected-item { padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: white; font-size: .8rem; }
+    .stat strong { display: block; margin-top: 4px; color: var(--green-dark); font-size: 1.25rem; font-weight: 750; }
+    .selected-list { display: grid; gap: 7px; }
+    .selected-item { padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: white; font-size: .8rem; }
     .selected-item strong { display: block; margin-bottom: 4px; }
     .selected-item small { color: var(--muted); }
-    .message { padding: 12px; border-radius: 12px; color: var(--muted); background: #f5f7f1; font-size: 13px; line-height: 1.45; }
+    .message { padding: 12px; border-radius: 6px; color: var(--muted); background: #f6f8f8; font-size: 13px; line-height: 1.45; }
     .note-card .card-body { padding: 10px; }
     .note-fields { display: grid; gap: 8px; }
     .note-card textarea { min-height: 72px; padding: 9px; font-size: 11px; line-height: 1.35; }
@@ -141,6 +189,9 @@
     .compact-card .hint { margin: 6px 0 0; font-size: 10px; }
     .proposal-card { margin-top: 14px; }
     .bottom-settings { display: grid; gap: 12px; margin-top: 14px; }
+    .bottom-settings[hidden] { display: none !important; }
+    .developer-tools-toggle-row { display: flex; justify-content: flex-start; margin-top: 12px; }
+    #developerToolsToggle { min-height: 34px; color: var(--green-dark); font-size: .78rem; font-weight: 700; }
     .bottom-settings > .card { width: 100%; }
     .bottom-settings > .compact-card:last-child { width: min(100%, 760px); }
     .bottom-tools { display: grid; gap: 12px; }
@@ -150,44 +201,120 @@
     .variant:last-child { padding-bottom: 0; }
     .variant-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 8px; }
     .variant-head strong { color: var(--green-dark); }
-    .variant textarea { min-height: 260px; font-size: 13px; }
+    .variant textarea { width: 100%; min-height: 340px; font-size: 13px; }
+    .proposal-card .card-body { padding: 14px; }
+    .proposal-card .card-head { gap: 12px; }
+    .proposal-card .card-head .btn { flex: 0 0 auto; min-height: 34px; padding: 6px 10px; font-size: .78rem; }
+    .copy-one { min-height: 30px; padding: 5px 8px; white-space: nowrap; }
     .status { min-height: 20px; margin-top: 8px; color: var(--green); font-size: 12px; font-weight: 700; }
     .footer-note { margin-top: 20px; color: var(--muted); font-size: 12px; text-align: center; }
-    @media (max-width: 1180px) { .workbench { grid-template-columns: 1fr; } .input-row { grid-template-columns: 1fr 1fr; } .input-row .field:first-child { grid-column: 1 / -1; } .toolbar { grid-column: 1 / -1; justify-content: stretch; } .toolbar .btn { flex: 1; } }
+    .note-card, .compact-card { box-shadow: none; }
+    .card-head h2 { letter-spacing: 0; }
+    .toolbar .btn { min-height: 34px; }
+    .selected-item { border-left: 3px solid var(--green); }
+    .variant textarea { border-color: var(--line); background: #fcfdfd; }
+    .proposal-card .actions { display: none; }
+    .proposal-card .variant-head { min-height: 32px; }
+    .compact-card, .note-card { border-radius: 6px; }
+    .priority-item, .category-row { min-height: 28px; }
+    .icon-btn:hover, .collapse-toggle:hover { border-color: #a8c7c3; color: var(--green-dark); background: #f4f9f8; }
+    @media (max-width: 1180px) { .workbench { grid-template-columns: 1fr; } .input-row { grid-template-columns: minmax(180px, 1.2fr) 1fr 1fr; } .input-row .toolbar { grid-column: 1 / -1; justify-content: flex-start; } .toolbar .btn { flex: 0 1 auto; } }
+    @media (min-width: 961px) and (max-width: 1500px) {
+      .table-scroll .offer-table:not(.has-expanded-groups) { min-width: 0; }
+      .collapsed-table-head { grid-template-columns: minmax(368px, 1fr) 90px 122px 122px; gap: 3px; }
+      .collapsed-head-option { grid-template-columns: 46px 16px 57px; gap: 1px; }
+      .collapsed-group { grid-template-columns: 52px minmax(0, 1fr) 340px; column-gap: 8px; row-gap: 4px; }
+      .collapsed-company { grid-template-columns: 160px 62px minmax(80px, 1fr); gap: 3px; }
+      .collapsed-company .company-logo-slot { width: 60px; }
+      .collapsed-company .company-logo, .collapsed-company .logo-placeholder { width: 58px; }
+      .collapsed-quick { grid-template-columns: 90px 122px 122px; gap: 3px; }
+      .collapsed-option { grid-template-columns: 46px 16px 57px; gap: 1px; }
+      .collapsed-option .discount-input { width: 46px; }
+      .collapsed-option .check { width: 15px; height: 15px; }
+      .collapsed-option .price { padding-left: 5px; font-size: .62rem; }
+    }
+    @media (max-width: 960px) {
+      .offer-table:not(.has-expanded-groups) .collapsed-table-head-row { display: none; }
+      .table-scroll .offer-table:not(.has-expanded-groups) { min-width: 0; }
+      .collapsed-group { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
+      .collapsed-company { grid-column: 2; grid-row: 1; grid-template-columns: minmax(95px, 1fr) 64px minmax(72px, 1fr); gap: 4px; }
+      .collapsed-company .company-name { font-size: .76rem; }
+      .collapsed-company .company-logo-slot { width: 62px; height: 28px; }
+      .collapsed-company .company-logo, .collapsed-company .logo-placeholder { width: 60px; height: 24px; }
+      .collapsed-quick { grid-column: 2; grid-row: 2; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+      .collapsed-option { grid-template-columns: minmax(42px, 1fr) 16px minmax(44px, 1fr); gap: 2px; }
+      .collapsed-option .discount-input { width: 100%; }
+      .collapsed-option .check { width: 15px; height: 15px; }
+      .collapsed-option .price { padding-left: 5px; font-size: .66rem; }
+    }
     @media (max-width: 780px) {
-      .shell { padding: 16px 12px 28px; }
-      .hero { align-items: flex-start; }
-      .workbench, .summary-column, .input-row, .quick-add, .offer-add-bar, .custom-insurer-row { display: grid; grid-template-columns: 1fr; }
+      .shell { padding: 0 8px 20px; }
+      .hero { align-items: center; margin: 0 -8px 8px; padding: 7px 12px; }
+      .workbench, .summary-column, .input-row, .quick-add, .custom-insurer-row { display: grid; grid-template-columns: 1fr; }
       .input-row .field:first-child { grid-column: auto; }
+      .input-strip .card-head { min-height: 34px; padding: 6px 10px; }
+      .input-strip .card-body { padding: 8px 10px; }
       .proposal-grid { grid-template-columns: 1fr; }
-      .variant textarea { min-height: 300px; }
+      .variant textarea { min-height: 280px; }
       .toolbar { justify-content: stretch; }
       .toolbar .btn { flex: 1 1 calc(50% - 9px); }
       .card-head, .card-body { padding: 12px; }
-      .table-scroll { max-height: none; overflow-x: hidden; }
-      table { min-width: 0; table-layout: fixed; }
-      th, td { padding: 6px 4px; overflow-wrap: anywhere; }
+      .table-scroll { max-height: none; overflow-x: auto; }
+      .table-scroll table { min-width: 0; table-layout: auto; }
+      th, td { padding: 7px 5px; overflow-wrap: normal; }
       th { font-size: 8px; letter-spacing: .03em; }
-      .company { min-width: 0; width: 38%; }
+      .company { min-width: 190px; width: 190px; }
       .company-name { font-size: .72rem; }
-      .amount-cell { min-width: 0; width: 18%; }
-      .discount-cell { min-width: 0; width: 15%; }
+      .company-topline { display: flex; min-height: 0; gap: 4px; padding-left: 0; }
+      .company-topline .group-tools { position: static; }
+      .company-topline .category-input { flex: 1; width: auto; max-width: none; margin-top: 1px; }
+      .company-identity { width: 100%; max-width: 100%; gap: 4px; margin-left: 0; }
+      .company-identity .company-logo-slot { flex-basis: 84px; }
+      .amount-cell { min-width: 112px; width: 112px; }
+      .discount-cell { min-width: 86px; width: 86px; }
       .cell-input { min-height: 30px; padding: 4px; font-size: .72rem; }
-      .category-input { width: 100%; font-size: 8px; }
+      .category-input { width: 100%; min-height: 30px; font-size: 11px; }
       .company-logo-slot { width: 84px; height: 28px; }
       .company-logo, .logo-placeholder { width: 82px; height: 25px; }
-      .collapse-toggle { width: 22px; min-height: 22px; }
-      .collapsed-group { grid-template-columns: 25px minmax(0, 1fr); }
-      .collapsed-company { grid-template-columns: minmax(0, 1fr) 84px; }
-      .collapsed-meta { grid-column: 2; text-align: left; white-space: normal; }
+      .group-tools { grid-template-columns: 28px 28px; grid-template-rows: 32px 32px; gap: 3px; }
+      .collapse-toggle, .clone-group-btn, .delete-group-btn { width: 28px; min-height: 32px; }
+      .collapse-toggle { height: 67px; }
+      .collapsed-table-head { min-width: 0; }
+      .collapsed-group { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
+      .collapsed-company { grid-template-columns: minmax(80px, 1fr) 54px minmax(64px, 1fr); gap: 3px; }
+      .collapsed-company .category-input { width: 100%; }
+      .collapsed-company .company-logo-slot { width: 52px; height: 26px; }
+      .collapsed-company .company-logo, .collapsed-company .logo-placeholder { width: 50px; height: 22px; }
+      .collapsed-quick { grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr); gap: 3px; }
+      .collapsed-option { grid-template-columns: minmax(38px, 1fr) 16px minmax(38px, 1fr); gap: 1px; }
+      .collapsed-option .discount-input { width: 100%; padding-inline: 2px; }
+      .collapsed-option .check { width: 15px; height: 15px; }
+      .collapsed-quick .cell-input { min-height: 28px; padding: 3px 4px; font-size: .68rem; }
+      .collapsed-option .price { padding-left: 4px; font-size: .62rem; text-align: left; }
       .price { font-size: .72rem; white-space: normal; }
       .check { width: 17px; height: 17px; }
       th:last-child, td:last-child { width: 28px; }
       .group-collapsed td { padding: 6px 4px; }
       .stats { grid-template-columns: repeat(2, 1fr); }
-      .btn { min-height: 48px; }
+      .btn { min-height: 44px; }
       .bottom-settings > .compact-card:last-child { width: 100%; }
       .priority-list { max-height: 174px; }
+      .input-strip .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .input-strip .toolbar .btn { min-height: 38px; white-space: normal; }
+      .table-scroll table { min-width: 740px; }
+      .input-row { gap: 9px; }
+      .card-head { padding: 12px 14px; }
+      .card-body { padding: 12px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar .btn { min-width: 0; padding-inline: 7px; font-size: .76rem; }
+      .custom-insurer-row .field:last-child { grid-template-rows: 52px 16px; }
+      .custom-insurer-row .field:last-child .btn { transform: translateY(0); }
+      .proposal-card { margin-top: 12px; }
+      .variant textarea { min-height: 280px; }
+      .proposal-card .card-head { flex-wrap: wrap; }
+      .proposal-card .card-head .btn { width: 100%; }
+      .copy-one { min-height: 36px; }
     }
     @media (max-width: 420px) { .toolbar .btn { flex-basis: 100%; } .stats { grid-template-columns: 1fr; } }
   </style>
@@ -227,17 +354,18 @@
     <div class="workbench">
       <section class="card">
         <div class="card-head"><h2>Варіанти від страховиків</h2><span class="badge" id="offerCount">0 варіантів</span></div>
-        <div class="offer-add-bar">
-          <div class="field">
-            <label for="newInsurer">Додати Страховика</label>
-            <select id="newInsurer"></select>
-        </div>
-          <button class="btn" id="addOfferBtn" type="button">Додати</button>
-          <p class="offer-add-status" id="offerAddStatus" aria-live="polite"></p>
-        </div>
         <div class="table-scroll">
-          <table>
-            <thead><tr><th>Страховик / категорія</th><th>Вартість поліса</th><th>Знижка</th><th>✓</th><th>До сплати</th><th></th></tr></thead>
+          <nav class="insurer-jump" id="insurerJump" aria-label="Швидкий перехід до страховика"></nav>
+          <table id="offersTable" class="offer-table">
+            <thead>
+              <tr class="collapsed-table-head-row"><th colspan="6"><div class="collapsed-table-head">
+                <span>Страховик / категорія</span>
+                <span>Вартість поліса</span>
+                <span class="collapsed-head-option"><span>Знижка</span><span>✓</span><span>До сплати</span></span>
+                <span class="collapsed-head-option"><span>Знижка</span><span>✓</span><span>До сплати</span></span>
+              </div></th></tr>
+              <tr class="expanded-table-head"><th>Страховик / категорія</th><th>Вартість поліса</th><th>Знижка</th><th>✓</th><th>До сплати</th><th></th></tr>
+            </thead>
             <tbody id="offersBody"></tbody>
           </table>
         </div>
@@ -285,7 +413,7 @@
     </div>
 
     <section class="card proposal-card">
-      <div class="card-head"><h2>Тексти для клієнта</h2><span class="badge">крок 3</span></div>
+      <div class="card-head"><h2>Тексти для клієнта</h2><button class="btn" id="copyAllBtn">Скопіювати обидві пропозиції</button></div>
       <div class="card-body">
         <div class="proposal-grid">
           <div class="variant">
@@ -297,11 +425,13 @@
             <textarea id="textDetailed" readonly></textarea>
           </div>
         </div>
-        <div class="actions"><button class="btn" id="copyAllBtn">Скопіювати обидві пропозиції</button></div>
         <div class="status" id="copyStatus" aria-live="polite"></div>
       </div>
     </section>
-    <div class="bottom-settings">
+    <div class="developer-tools-toggle-row">
+      <button class="icon-btn" id="developerToolsToggle" type="button" aria-expanded="false" aria-controls="developerTools">Розробник: додати</button>
+    </div>
+    <div class="bottom-settings" id="developerTools" hidden>
       <section class="card compact-card">
         <div class="card-head"><h2>ДОДАТИ НОВУ СТРАХОВУ КОМПАНІЮ</h2><span class="badge">локально</span></div>
         <div class="custom-insurer-row">
@@ -351,7 +481,6 @@
     ];
     const DEFAULT_GROUPS = [
       ['СК «Євроінс Україна»', 'Стандарт', null, [2, 7, 9]],
-      ['СК «Євроінс Україна»', 'Розширений', null, [2, 7, 9]],
       ['СК «ББС ІНШУРАНС»', 'Стандарт', null, [2, 5, 7]],
       ['СК «USG»', 'Стандарт', null, [2, 7, 9]],
       ['СК «АРСЕНАЛ СТРАХУВАННЯ»', 'Стандарт', null, [4, 7, 9]],
@@ -467,6 +596,7 @@
     let nextId = 1;
     let nextGroupId = 1;
     let state;
+    let activeJumpInsurer = '';
     const createGroup = (insurer, category, amount, discounts, groupKey, isDynamic = false) => {
       const groupId = `group-${nextGroupId++}`;
       const stableKey = groupKey || groupId;
@@ -515,6 +645,32 @@
     });
     nextId = Math.max(0, ...state.offers.map((offer) => offer.id)) + 1;
     nextGroupId = Math.max(0, ...state.offers.map((offer) => Number(String(offer.groupId).replace(/\D/g, '')) || 0)) + 1;
+    const keptDefaultInsurers = new Set();
+    const keptDefaultGroups = new Map();
+    state.offers = state.offers.filter((offer) => {
+      if (offer.isDynamic) return true;
+      if (!keptDefaultGroups.has(offer.groupId)) {
+        const keepGroup = !keptDefaultInsurers.has(offer.insurer);
+        keptDefaultGroups.set(offer.groupId, keepGroup);
+        if (keepGroup) keptDefaultInsurers.add(offer.insurer);
+      }
+      return keptDefaultGroups.get(offer.groupId);
+    });
+    const savedGroupAmounts = new Map();
+    state.offers.forEach((offer) => {
+      if (!savedGroupAmounts.has(offer.groupId) && offer.amount !== null && offer.amount !== '') {
+        savedGroupAmounts.set(offer.groupId, offer.amount);
+      }
+    });
+    state.offers.forEach((offer) => {
+      offer.amount = savedGroupAmounts.get(offer.groupId) ?? null;
+    });
+    state.collapsedGroups = Object.fromEntries(
+      [...new Set(state.offers.map((offer) => offer.groupKey))].map((groupKey) => [groupKey, true])
+    );
+    writeStored(STORAGE_KEYS.collapsedGroups, state.collapsedGroups);
+    nextId = Math.max(0, ...state.offers.map((offer) => offer.id)) + 1;
+    nextGroupId = Math.max(0, ...state.offers.map((offer) => Number(String(offer.groupId).replace(/\D/g, '')) || 0)) + 1;
     state.variantOrder = Array.isArray(readStored(STORAGE_KEYS.variantOrder, []))
       ? readStored(STORAGE_KEYS.variantOrder, []).filter((key) => state.offers.some((offer) => offer.groupKey === key))
       : [];
@@ -555,25 +711,49 @@
       return groupedOffers()
         .filter((group) => activeInsurerSet().has(group.offers[0]?.insurer))
         .sort((a, b) => {
-          const aDynamic = Boolean(a.offers[0]?.isDynamic);
-          const bDynamic = Boolean(b.offers[0]?.isDynamic);
-          if (aDynamic !== bDynamic) return aDynamic ? -1 : 1;
+          const aInsurer = a.offers[0]?.insurer;
+          const bInsurer = b.offers[0]?.insurer;
+          const insurerOrderDifference = (priority.get(aInsurer) ?? INSURERS.length) - (priority.get(bInsurer) ?? INSURERS.length);
+          if (insurerOrderDifference) return insurerOrderDifference;
           const aPinned = pinned.has(a.offers[0]?.groupKey);
           const bPinned = pinned.has(b.offers[0]?.groupKey);
           if (aPinned !== bPinned) return aPinned ? -1 : 1;
           if (aPinned && pinned.get(a.offers[0].groupKey) !== pinned.get(b.offers[0].groupKey)) {
             return pinned.get(a.offers[0].groupKey) - pinned.get(b.offers[0].groupKey);
           }
-          return (priority.get(a.offers[0].insurer) ?? INSURERS.length) - (priority.get(b.offers[0].insurer) ?? INSURERS.length);
+          const aDynamic = Boolean(a.offers[0]?.isDynamic);
+          const bDynamic = Boolean(b.offers[0]?.isDynamic);
+          if (aDynamic !== bDynamic) return aDynamic ? -1 : 1;
+          return 0;
         });
     }
     function isGroupCollapsed(group, groupIndex) {
       const key = group.offers[0]?.groupKey;
-      return Object.prototype.hasOwnProperty.call(state.collapsedGroups, key) ? Boolean(state.collapsedGroups[key]) : groupIndex >= 7;
+      return Object.prototype.hasOwnProperty.call(state.collapsedGroups, key) ? Boolean(state.collapsedGroups[key]) : true;
     }
     function toggleMarkup(group, collapsed) {
       const key = safe(group.offers[0].groupKey);
       return `<button class="collapse-toggle" type="button" data-action="toggle-group" data-group-key="${key}" aria-expanded="${collapsed ? 'false' : 'true'}" aria-label="${collapsed ? 'Розгорнути' : 'Згорнути'} групу">${collapsed ? '+' : '−'}</button>`;
+    }
+    function cloneGroupMarkup(group) {
+      const offer = group.offers[0];
+      return `<button class="clone-group-btn" type="button" data-action="clone-group" data-group-key="${safe(offer.groupKey)}" aria-label="Дублювати підблок ${safe(offer.insurer)}" title="Дублювати підблок">⧉</button>`;
+    }
+    function deleteGroupMarkup(group) {
+      const offer = group.offers[0];
+      return `<button class="delete-group-btn" type="button" data-action="delete-group" data-group-key="${safe(offer.groupKey)}" aria-label="Видалити підблок ${safe(offer.insurer)}" title="Видалити підблок">×</button>`;
+    }
+    function groupToolsMarkup(group, collapsed) {
+      return `<span class="group-tools">${toggleMarkup(group, collapsed)}${cloneGroupMarkup(group)}${deleteGroupMarkup(group)}</span>`;
+    }
+    function collapsedDiscountMarkup(offer, index) {
+      const order = index + 1;
+      const ordinal = order === 1 ? 'першу' : 'другу';
+      return `<span class="collapsed-option">
+        <span class="discount-control"><input class="cell-input discount-input" type="number" min="0" max="100" step="0.1" value="${offer.discount}" data-id="${offer.id}" data-field="discount" aria-label="Знижка варіанта ${order} у відсотках">${discountQuickMarkup()}</span>
+        <input class="check" type="checkbox" ${offer.selected ? 'checked' : ''} data-id="${offer.id}" data-action="toggle" aria-label="Обрати ${ordinal} пропозицію">
+        <span class="price" data-price-id="${offer.id}">${priceFor(offer)}</span>
+      </span>`;
     }
     function categoryOptions(value) {
       const options = state.categories.includes(value) || !value ? state.categories : [value, ...state.categories];
@@ -582,59 +762,70 @@
     function categorySelectMarkup(offer, extraClass = '') {
       return `<select class="category-input ${extraClass}" data-group-id="${offer.groupId}" data-field="category" aria-label="Категорія">${categoryOptions(offer.category)}</select>`;
     }
+    function discountQuickMarkup() {
+      return `<span class="discount-quick" hidden>${[2, 5, 7, 9, 10, 12, 15].map((value) => `<button type="button" data-action="quick-discount" data-discount="${value}" aria-label="Знижка ${value}%">${value}</button>`).join('')}</span>`;
+    }
     function logoMarkup(insurer) {
       const custom = state.customInsurers.find((item) => item.name === insurer);
       const logo = LOGOS[insurer] || custom?.logo;
       return `<span class="company-logo-slot">${logo ? `<img class="company-logo" src="${logo}" alt="Логотип ${safe(insurer)}" onerror="this.remove()">` : '<span class="logo-placeholder" aria-hidden="true"></span>'}</span>`;
     }
+    function renderInsurerJump() {
+      $('insurerJump').innerHTML = state.insurerOrder.map((insurer) => {
+        const custom = state.customInsurers.find((item) => item.name === insurer);
+        const logo = LOGOS[insurer] || custom?.logo;
+        const label = safe(insurer.replace(/^СК\s*/i, ''));
+        return `<button class="insurer-jump-button${insurer === activeJumpInsurer ? ' is-active' : ''}" type="button" data-action="jump-insurer" data-insurer="${safe(insurer)}" aria-pressed="${insurer === activeJumpInsurer}" aria-label="Перейти до ${safe(insurer)}" title="${safe(insurer)}">${logo ? `<img src="${logo}" alt="">` : `<span class="insurer-jump-placeholder">${label}</span>`}</button>`;
+      }).join('');
+    }
     function collapsedGroupMarkup(group, groupIndex) {
-      const offer = group.offers[0];
-      const amount = hasAmount(offer) ? money(amountFor(offer)) : 'вартість не вказана';
-      const selectedCount = group.offers.filter((item) => item.selected).length;
+      const offer = group.offers.find((item) => item.selected) || group.offers[0];
       const tone = groupIndex % 2 ? 'group-alt' : 'group-base';
-      return `<tr class="group-collapsed ${tone}">
+      return `<tr class="group-collapsed ${offer.selected ? 'selected ' : ''}${tone}" data-group-key="${safe(offer.groupKey)}" data-insurer="${safe(offer.insurer)}">
         <td colspan="6">
           <div class="collapsed-group">
-            ${toggleMarkup(group, true)}
+            ${groupToolsMarkup(group, true)}
             <div class="collapsed-company">
               <span class="company-name">${safe(offer.insurer)}</span>
               ${categorySelectMarkup(offer, 'collapsed-category')}
               ${logoMarkup(offer.insurer)}
             </div>
-            <span class="collapsed-meta">${amount} · ${group.offers.length} знижки · обрано ${selectedCount}</span>
+            <div class="collapsed-quick" aria-label="Сума поліса та варіанти знижок">
+              <input class="cell-input group-amount-input" type="number" min="0" step="0.01" value="${offer.amount == null ? '' : offer.amount}" placeholder="Сума поліса" data-group-id="${group.id}" data-field="amount" aria-label="Сума поліса — спільна база для розрахунку знижок">
+              ${group.offers.slice(0, 2).map(collapsedDiscountMarkup).join('')}
+            </div>
           </div>
         </td>
       </tr>`;
     }
     
-    function fillInsurerSelect() {
-      $('newInsurer').innerHTML = state.insurerOrder.map((name) => `<option value="${safe(name)}">${safe(name)}</option>`).join('');
-    }
-    function discountsForInsurer(insurer) {
-      const found = DEFAULT_GROUPS.find(([name]) => name === insurer);
-      return found ? found[3] : [2, 7, 9];
-    }
     function renderOffers() {
       const groups = orderedGroups();
+      $('offersTable').classList.toggle('has-expanded-groups', groups.some((group, index) => !isGroupCollapsed(group, index)));
+      renderInsurerJump();
       $('offerCount').textContent = `${groups.length} груп · ${state.offers.length} знижок`;
       $('offersBody').innerHTML = state.offers.length ? groups.map((group, groupIndex) => {
         if (isGroupCollapsed(group, groupIndex)) return collapsedGroupMarkup(group, groupIndex);
         const tone = groupIndex % 2 ? 'group-alt' : 'group-base';
         return group.offers.map((offer, index) => `
-        <tr class="${offer.selected ? 'selected ' : ''}${tone}">
+        <tr class="${offer.selected ? 'selected ' : ''}${tone}" data-group-key="${safe(offer.groupKey)}" data-insurer="${safe(offer.insurer)}">
           ${index === 0 ? `
             <td class="company" rowspan="${group.offers.length}">
-              <div class="company-topline">${toggleMarkup(group, false)}${categorySelectMarkup(offer)}</div>
-              <span class="company-name">${safe(offer.insurer)}</span>
-              ${logoMarkup(offer.insurer)}
+              <div class="company-topline">${groupToolsMarkup(group, false)}${categorySelectMarkup(offer)}</div>
+              <div class="company-identity"><span class="company-name">${safe(offer.insurer)}</span>${logoMarkup(offer.insurer)}</div>
             </td>
-            <td class="amount-cell" rowspan="${group.offers.length}"><input class="cell-input group-amount-input" type="number" min="0" step="0.01" value="${offer.amount == null ? '' : offer.amount}" placeholder="Сума" data-group-id="${group.id}" data-field="amount" aria-label="Вартість поліса"></td>` : ''}
-          <td class="discount-cell"><input class="cell-input" type="number" min="0" max="100" step="0.1" value="${offer.discount}" data-id="${offer.id}" data-field="discount" aria-label="Знижка у відсотках"></td>
+            <td class="amount-cell" rowspan="${group.offers.length}"><input class="cell-input group-amount-input" type="number" min="0" step="0.01" value="${offer.amount == null ? '' : offer.amount}" placeholder="Сума поліса" data-group-id="${group.id}" data-field="amount" aria-label="Сума поліса — спільна база для розрахунку знижок"></td>` : ''}
+          <td class="discount-cell"><span class="discount-control"><input class="cell-input discount-input" type="number" min="0" max="100" step="0.1" value="${offer.discount}" data-id="${offer.id}" data-field="discount" aria-label="Знижка у відсотках">${discountQuickMarkup()}</span></td>
           <td><input class="check" type="checkbox" ${offer.selected ? 'checked' : ''} data-id="${offer.id}" data-action="toggle" aria-label="Обрати пропозицію"></td>
           <td class="price" data-price-id="${offer.id}">${priceFor(offer)}</td>
           <td><button class="icon-btn" data-id="${offer.id}" data-action="remove" aria-label="Видалити варіант">×</button></td>
         </tr>`).join('');
-      }).join('') : `<tr><td colspan="6" class="empty">Немає варіантів. Додайте першу пропозицію зверху.</td></tr>`;
+      }).join('') : `<tr><td colspan="6" class="empty">Поки немає варіантів від страховиків.</td></tr>`;
+      if (activeJumpInsurer) {
+        $('offersBody').querySelectorAll('tr[data-insurer]').forEach((row) => {
+          row.classList.toggle('jump-active', row.dataset.insurer === activeJumpInsurer);
+        });
+      }
     }
     function renderSummary() {
       const selected = selectedOffers();
@@ -759,7 +950,6 @@
       saveVariantOrder();
       saveOffers();
       renderInsurerManager();
-      fillInsurerSelect();
       renderOffers();
       renderGenerated();
     }
@@ -832,6 +1022,7 @@
           target.closest('tr')?.classList.toggle('selected', target.checked);
         }
         saveOffers();
+        if (target.closest('.group-collapsed')) renderOffers();
         renderGenerated();
         return;
       }
@@ -840,7 +1031,111 @@
     }
     $('offersBody').addEventListener('input', handleOfferField);
     $('offersBody').addEventListener('change', handleOfferField);
+    $('offersBody').addEventListener('mouseover', (event) => {
+      const row = event.target.closest('tr[data-group-key]');
+      if (!row || row.contains(event.relatedTarget)) return;
+      const key = row.dataset.groupKey;
+      $('offersBody').querySelectorAll(`tr[data-group-key="${CSS.escape(key)}"]`).forEach((groupRow) => groupRow.classList.add('group-hover'));
+    });
+    $('offersBody').addEventListener('mouseout', (event) => {
+      const row = event.target.closest('tr[data-group-key]');
+      if (!row || row.contains(event.relatedTarget)) return;
+      const key = row.dataset.groupKey;
+      $('offersBody').querySelectorAll(`tr[data-group-key="${CSS.escape(key)}"]`).forEach((groupRow) => groupRow.classList.remove('group-hover'));
+    });
+    $('offersBody').addEventListener('focusin', (event) => {
+      const input = event.target.closest('.discount-input');
+      if (input) input.parentElement.querySelector('.discount-quick').hidden = false;
+    });
+    $('offersBody').addEventListener('focusout', (event) => {
+      const input = event.target.closest('.discount-input');
+      if (!input) return;
+      window.setTimeout(() => {
+        const menu = input.parentElement.querySelector('.discount-quick');
+        if (menu && !menu.contains(document.activeElement)) menu.hidden = true;
+      }, 120);
+    });
+    $('insurerJump').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-action="jump-insurer"]');
+      if (!button) return;
+      activeJumpInsurer = button.dataset.insurer;
+      renderInsurerJump();
+      $('offersBody').querySelectorAll('tr[data-insurer]').forEach((row) => {
+        row.classList.toggle('jump-active', row.dataset.insurer === activeJumpInsurer);
+      });
+      const targetRow = [...$('offersBody').querySelectorAll('tr[data-insurer]')].find((row) => row.dataset.insurer === button.dataset.insurer);
+      if (!targetRow) return;
+      const scrollContainer = targetRow.closest('.table-scroll');
+      const containerRect = scrollContainer.getBoundingClientRect();
+      const rowRect = targetRow.getBoundingClientRect();
+      const pinnedPanel = $('insurerJump');
+      const panelHeight = pinnedPanel.getBoundingClientRect().height;
+      scrollContainer.scrollTo({
+        top: scrollContainer.scrollTop + rowRect.top - containerRect.top - panelHeight,
+        behavior: 'smooth'
+      });
+    });
     $('offersBody').addEventListener('click', (event) => {
+      const quickDiscount = event.target.closest('[data-action="quick-discount"]');
+      if (quickDiscount) {
+        const control = quickDiscount.closest('.discount-control');
+        const input = control?.querySelector('.discount-input');
+        if (input) {
+          input.value = quickDiscount.dataset.discount;
+          updateOffer(Number(input.dataset.id), 'discount', input.value);
+          input.focus();
+          control.querySelector('.discount-quick').hidden = true;
+        }
+        return;
+      }
+      const cloneButton = event.target.closest('[data-action="clone-group"]');
+      if (cloneButton) {
+        const sourceKey = cloneButton.dataset.groupKey;
+        const sourceGroup = groupedOffers().find((group) => group.offers[0]?.groupKey === sourceKey);
+        if (!sourceGroup?.offers.length) return;
+        const groupId = `group-${nextGroupId++}`;
+        let groupKey = `clone-${Date.now()}-${nextGroupId}`;
+        while (state.offers.some((offer) => offer.groupKey === groupKey)) groupKey = `clone-${Date.now()}-${nextGroupId++}`;
+        const clonedOffers = sourceGroup.offers.map((offer) => ({
+          ...offer,
+          id: nextId++,
+          groupId,
+          groupKey,
+          amount: null,
+          selected: false,
+          isDynamic: true
+        }));
+        const sourceStart = state.offers.findIndex((offer) => offer.groupKey === sourceKey);
+        state.offers.splice(sourceStart + sourceGroup.offers.length, 0, ...clonedOffers);
+        const groupOrder = orderedGroups().map((group) => group.offers[0].groupKey);
+        const sourceOrderIndex = groupOrder.indexOf(sourceKey);
+        groupOrder.splice(sourceOrderIndex < 0 ? 0 : sourceOrderIndex + 1, 0, groupKey);
+        state.variantOrder = groupOrder;
+        state.collapsedGroups[groupKey] = true;
+        state.categoryPreferences[groupKey] = clonedOffers[0].category;
+        saveCategoryPreferences();
+        saveCollapsedGroups();
+        saveVariantOrder();
+        saveOffers();
+        render();
+        return;
+      }
+      const deleteGroupButton = event.target.closest('[data-action="delete-group"]');
+      if (deleteGroupButton) {
+        const group = groupedOffers().find((item) => item.offers[0]?.groupKey === deleteGroupButton.dataset.groupKey);
+        if (!group) return;
+        const groupKey = group.offers[0].groupKey;
+        state.offers = state.offers.filter((offer) => offer.groupId !== group.id);
+        state.variantOrder = state.variantOrder.filter((key) => key !== groupKey);
+        delete state.collapsedGroups[groupKey];
+        delete state.categoryPreferences[groupKey];
+        writeStored(STORAGE_KEYS.categoryPreferences, state.categoryPreferences);
+        saveCollapsedGroups();
+        saveVariantOrder();
+        saveOffers();
+        render();
+        return;
+      }
       const toggle = event.target.closest('[data-action="toggle-group"]');
       if (toggle) {
         const key = toggle.dataset.groupKey;
@@ -858,21 +1153,6 @@
         saveVariantOrder();
       }
       saveOffers();
-      render();
-    });
-    $('addOfferBtn').addEventListener('click', () => {
-      const insurer = $('newInsurer').value;
-      const status = $('offerAddStatus');
-      if (!insurer || !activeInsurerSet().has(insurer)) {
-        status.textContent = 'Оберіть страховика з активного списку.';
-        return;
-      }
-      const group = createGroup(insurer, state.categories[0] || 'Стандарт', null, discountsForInsurer(insurer), undefined, true);
-      state.offers.unshift(...group);
-      state.variantOrder = [group[0].groupKey, ...state.variantOrder.filter((key) => key !== group[0].groupKey)];
-      saveVariantOrder();
-      saveOffers();
-      status.textContent = `${insurer} додано на початок варіантів.`;
       render();
     });
     $('addCustomInsurerBtn').addEventListener('click', () => {
@@ -897,7 +1177,6 @@
         state.variantOrder = [groupKey, ...state.variantOrder.filter((key) => key !== groupKey)];
         saveVariantOrder();
         saveOffers();
-        fillInsurerSelect();
         nameInput.value = '';
         logoInput.value = '';
         status.textContent = `Додано: ${name}`;
@@ -973,11 +1252,17 @@
       moveInsurer(from, Number(item.dataset.insurerIndex));
       state.draggedInsurerIndex = undefined;
     });
+    $('developerToolsToggle').addEventListener('click', () => {
+      const panel = $('developerTools');
+      const expanded = panel.hidden;
+      panel.hidden = !expanded;
+      $('developerToolsToggle').setAttribute('aria-expanded', String(expanded));
+      $('developerToolsToggle').textContent = expanded ? 'Згорнути блоки розробника' : 'Розробник: додати';
+    });
     $('resetOrderBtn').addEventListener('click', () => {
       state.insurerOrder = INSURERS.filter((insurer) => !state.removedInsurers.includes(insurer));
       saveInsurerOrder();
       renderInsurerManager();
-      fillInsurerSelect();
       renderOffers();
     });
     const savedForm = readStored(STORAGE_KEYS.form, {});
@@ -1112,7 +1397,6 @@
       $('proposalNoteDetailed').value = String(payload.form?.proposalNoteDetailed || '');
       saveForm();
       $('signatureText').value = state.signature;
-      fillInsurerSelect();
       render();
     }
     document.querySelectorAll('.copy-one').forEach((button) => button.addEventListener('click', () => copyText(buildTexts()[button.dataset.variant])));
@@ -1136,7 +1420,7 @@
       reader.addEventListener('error', () => { $('copyStatus').textContent = 'Не вдалося прочитати файл даних.'; });
       reader.readAsText(file);
     });
-    fillInsurerSelect(); render();
+    render();
     if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
