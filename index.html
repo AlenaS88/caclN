@@ -259,7 +259,11 @@
       .toolbar { justify-content: stretch; }
       .toolbar .btn { flex: 1 1 calc(50% - 9px); }
       .card-head, .card-body { padding: 12px; }
-      .table-scroll { max-height: none; overflow-x: auto; }
+      .table-scroll { max-height: none; overflow: visible; }
+      .insurer-jump { position: static; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; overflow: visible; padding: 6px; }
+      .insurer-jump-button { width: 100%; min-width: 0; min-height: 44px; padding: 3px; }
+      .insurer-jump-button img { width: 100%; max-width: 68px; height: 32px; }
+      .insurer-jump-placeholder { overflow-wrap: anywhere; font-size: 9px; }
       .table-scroll table { min-width: 0; table-layout: auto; }
       th, td { padding: 7px 5px; overflow-wrap: normal; }
       th { font-size: 8px; letter-spacing: .03em; }
@@ -1065,10 +1069,20 @@
       });
       const targetRow = [...$('offersBody').querySelectorAll('tr[data-insurer]')].find((row) => row.dataset.insurer === button.dataset.insurer);
       if (!targetRow) return;
+      const pinnedPanel = $('insurerJump');
+      if (window.matchMedia('(max-width: 780px)').matches) {
+        const header = $('offersTable').querySelector('.expanded-table-head');
+        const headerHeight = header && getComputedStyle(header).display !== 'none' ? header.getBoundingClientRect().height : 0;
+        const offset = headerHeight + 8;
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + targetRow.getBoundingClientRect().top - offset),
+          behavior: 'smooth'
+        });
+        return;
+      }
       const scrollContainer = targetRow.closest('.table-scroll');
       const containerRect = scrollContainer.getBoundingClientRect();
       const rowRect = targetRow.getBoundingClientRect();
-      const pinnedPanel = $('insurerJump');
       const panelHeight = pinnedPanel.getBoundingClientRect().height;
       scrollContainer.scrollTo({
         top: scrollContainer.scrollTop + rowRect.top - containerRect.top - panelHeight,
