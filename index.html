@@ -605,7 +605,7 @@
       suggestions: 'policy-calculator-input-suggestions'
     };
     const INPUT_SUGGESTIONS = {
-      clientName: ['Олександр', 'Андрій', 'Артем', 'Богдан', 'Василь', 'Віктор', 'Володимир', 'Дмитро', 'Іван', 'Максим', 'Михайло', 'Назар', 'Олег', 'Павло', 'Роман', 'Сергій', 'Тарас', 'Юрій', 'Ярослав', 'Анастасія', 'Анна', 'Валентина', 'Вікторія', 'Галина', 'Дарина', 'Ірина', 'Катерина', 'Лариса', 'Людмила', 'Марія', 'Наталія', 'Оксана', 'Олена', 'Світлана', 'Софія', 'Тетяна', 'Юлія'],
+      clientName: ['Олександр', 'Андрій', 'Артем', 'Богдан', 'Василь', 'Віктор', 'Володимир', 'Дмитро', 'Іван', 'Максим', 'Михайло', 'Назар', 'Олег', 'Павло', 'Роман', 'Сергій', 'Тарас', 'Юрій', 'Ярослав', 'Анастасія', 'Анна', 'Валентина', 'Вікторія', 'Галина', 'Дарина', 'Ірина', 'Катерина', 'Лариса', 'Людмила', 'Марія', 'Наталія', 'Оксана', 'Олена', 'Ольга', 'Світлана', 'Софія', 'Тетяна', 'Юлія'],
       carMake: [
         'Toyota', 'Volkswagen', 'Skoda', 'Renault', 'BMW', 'Mercedes-Benz', 'Audi', 'Ford', 'Hyundai', 'Kia', 'Nissan', 'Mazda', 'Opel', 'Honda', 'Peugeot', 'Citroen', 'Volvo', 'Lexus', 'Mitsubishi', 'Subaru', 'Suzuki', 'Chevrolet', 'Porsche', 'Tesla', 'Fiat', 'Dacia', 'Jeep', 'Land Rover', 'Chery', 'Geely', 'ЗАЗ', 'Богдан',
         'Volkswagen Tiguan', 'Volkswagen Golf', 'Volkswagen Passat', 'Volkswagen Touareg', 'Volkswagen Polo', 'Volkswagen T-Roc',
@@ -1003,15 +1003,22 @@
     function suggestionValues(key) {
       const history = readStored(STORAGE_KEYS.suggestions, {});
       const normalize = key === 'clientName' ? formatClientName : formatUppercase;
+      const presetSuggestions = (INPUT_SUGGESTIONS[key] || []).map(normalize);
+      const presetIds = new Set(presetSuggestions.map((value) => value.toLocaleLowerCase('uk-UA')));
       const saved = Array.isArray(history[key]) ? history[key] : [];
-      const cleanHistory = [...new Set(saved.map(normalize).filter((value) => value.length >= 3))];
+      const cleanHistory = [...new Set(saved.map(normalize).filter((value) => {
+        if (value.length < 3) return false;
+        const identity = value.toLocaleLowerCase('uk-UA');
+        return presetIds.has(identity) || ![...presetSuggestions, ...saved.map(normalize)]
+          .some((candidate) => candidate.length > value.length && candidate.toLocaleLowerCase('uk-UA').startsWith(identity));
+      }))];
       if (JSON.stringify(saved) !== JSON.stringify(cleanHistory)) {
         history[key] = cleanHistory;
         writeStored(STORAGE_KEYS.suggestions, history);
       }
       const values = [];
       const seen = new Set();
-      [...cleanHistory, ...(INPUT_SUGGESTIONS[key] || []).map(normalize)].forEach((value) => {
+      [...cleanHistory, ...presetSuggestions].forEach((value) => {
         const identity = value.toLocaleLowerCase('uk-UA');
         if (value.length >= 3 && !seen.has(identity)) {
           seen.add(identity);
@@ -1083,6 +1090,12 @@
       const history = readStored(STORAGE_KEYS.suggestions, {});
       const current = Array.isArray(history[key]) ? history[key] : [];
       const keyOf = (item) => String(item).toLocaleLowerCase('uk-UA');
+      const identity = keyOf(normalized);
+      const presets = (INPUT_SUGGESTIONS[key] || []).map(normalizer);
+      const exactPreset = presets.some((item) => keyOf(item) === identity);
+      const longerKnownValue = [...current.map(normalizer), ...presets]
+        .some((item) => item.length > normalized.length && keyOf(item).startsWith(identity));
+      if (!exactPreset && longerKnownValue) return;
       history[key] = [normalized, ...current.filter((item) => keyOf(item) !== keyOf(normalized))].slice(0, 40);
       writeStored(STORAGE_KEYS.suggestions, history);
     }
