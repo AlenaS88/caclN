@@ -377,7 +377,7 @@
         <div class="field">
           <label for="clientName">Клієнт</label>
           <div class="autocomplete-field">
-            <input id="clientName" type="text" autocomplete="off" aria-autocomplete="list" aria-expanded="false" placeholder="Наприклад, Олександр" />
+            <input id="clientName" type="text" autocomplete="off" aria-autocomplete="list" aria-expanded="false" placeholder="Наприклад, Андрій" />
             <div class="suggestion-menu" role="listbox" hidden></div>
           </div>
         </div>
@@ -605,7 +605,7 @@
       suggestions: 'policy-calculator-input-suggestions'
     };
     const INPUT_SUGGESTIONS = {
-      clientName: ['Олександр', 'Андрій', 'Артем', 'Богдан', 'Василь', 'Віктор', 'Володимир', 'Дмитро', 'Іван', 'Максим', 'Михайло', 'Назар', 'Олег', 'Павло', 'Роман', 'Сергій', 'Тарас', 'Юрій', 'Ярослав', 'Анастасія', 'Анна', 'Валентина', 'Вікторія', 'Галина', 'Дарина', 'Ірина', 'Катерина', 'Лариса', 'Людмила', 'Марія', 'Наталія', 'Оксана', 'Олена', 'Ольга', 'Світлана', 'Софія', 'Тетяна', 'Юлія'],
+      clientName: ['Андрій', 'Олександр', 'Артем', 'Богдан', 'Василь', 'Віктор', 'Володимир', 'Дмитро', 'Іван', 'Максим', 'Михайло', 'Назар', 'Олег', 'Павло', 'Роман', 'Сергій', 'Тарас', 'Юрій', 'Ярослав', 'Анастасія', 'Анна', 'Валентина', 'Вікторія', 'Галина', 'Дарина', 'Ірина', 'Катерина', 'Лариса', 'Людмила', 'Марія', 'Наталія', 'Оксана', 'Олена', 'Ольга', 'Світлана', 'Софія', 'Тетяна', 'Юлія'],
       carMake: [
         'Toyota', 'Volkswagen', 'Skoda', 'Renault', 'BMW', 'Mercedes-Benz', 'Audi', 'Ford', 'Hyundai', 'Kia', 'Nissan', 'Mazda', 'Opel', 'Honda', 'Peugeot', 'Citroen', 'Volvo', 'Lexus', 'Mitsubishi', 'Subaru', 'Suzuki', 'Chevrolet', 'Porsche', 'Tesla', 'Fiat', 'Dacia', 'Jeep', 'Land Rover', 'Chery', 'Geely', 'ЗАЗ', 'Богдан',
         'Volkswagen Tiguan', 'Volkswagen Golf', 'Volkswagen Passat', 'Volkswagen Touareg', 'Volkswagen Polo', 'Volkswagen T-Roc',
@@ -931,7 +931,7 @@
           setupAutocomplete(input, () => state.categories, (value) => {
             input.value = value;
             input.dispatchEvent(new Event('change', { bubbles: true }));
-          });
+          }, { showAllOnFocus: true, maxResults: Infinity });
         });
       }
       if (activeJumpInsurer) {
@@ -1018,7 +1018,8 @@
       }
       const values = [];
       const seen = new Set();
-      [...cleanHistory, ...presetSuggestions].forEach((value) => {
+      const pinned = key === 'clientName' ? ['Андрій'] : [];
+      [...pinned, ...cleanHistory, ...presetSuggestions].forEach((value) => {
         const identity = value.toLocaleLowerCase('uk-UA');
         if (value.length >= 3 && !seen.has(identity)) {
           seen.add(identity);
@@ -1027,7 +1028,7 @@
       });
       return values;
     }
-    function setupAutocomplete(input, getOptions, onChoose) {
+    function setupAutocomplete(input, getOptions, onChoose, { showAllOnFocus = false, maxResults = 12 } = {}) {
       const wrapper = input.closest('.autocomplete-field, .category-autocomplete');
       const menu = wrapper?.querySelector('.suggestion-menu');
       if (!menu || input.dataset.autocompleteReady) return;
@@ -1045,11 +1046,11 @@
         if (onChoose) onChoose(value);
         else input.dispatchEvent(new Event('input', { bubbles: true }));
       };
-      const render = () => {
-        const query = input.value.trim().toLocaleLowerCase('uk-UA');
+      const render = (showAll = false) => {
+        const query = showAll ? '' : input.value.trim().toLocaleLowerCase('uk-UA');
         visibleOptions = [...new Set(getOptions().map((value) => String(value).trim()).filter(Boolean))]
           .filter((value) => !query || value.toLocaleLowerCase('uk-UA').includes(query))
-          .slice(0, 12);
+          .slice(0, maxResults);
         activeIndex = -1;
         menu.innerHTML = visibleOptions.map((value, index) => `<button class="suggestion-option" type="button" role="option" aria-selected="false" data-suggestion-index="${index}">${safe(value)}</button>`).join('');
         menu.hidden = !visibleOptions.length;
@@ -1057,7 +1058,7 @@
       };
       input.addEventListener('focus', () => {
         if (input.dataset.field === 'category-search') input.select();
-        render();
+        render(showAllOnFocus);
       });
       input.addEventListener('input', render);
       input.addEventListener('blur', () => window.setTimeout(close, 140));
