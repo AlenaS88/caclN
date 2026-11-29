@@ -1002,7 +1002,23 @@
     }
     function suggestionValues(key) {
       const history = readStored(STORAGE_KEYS.suggestions, {});
-      return [...new Set([...(Array.isArray(history[key]) ? history[key] : []), ...(INPUT_SUGGESTIONS[key] || [])])];
+      const normalize = key === 'clientName' ? formatClientName : formatUppercase;
+      const saved = Array.isArray(history[key]) ? history[key] : [];
+      const cleanHistory = [...new Set(saved.map(normalize).filter((value) => value.length >= 3))];
+      if (JSON.stringify(saved) !== JSON.stringify(cleanHistory)) {
+        history[key] = cleanHistory;
+        writeStored(STORAGE_KEYS.suggestions, history);
+      }
+      const values = [];
+      const seen = new Set();
+      [...cleanHistory, ...(INPUT_SUGGESTIONS[key] || []).map(normalize)].forEach((value) => {
+        const identity = value.toLocaleLowerCase('uk-UA');
+        if (value.length >= 3 && !seen.has(identity)) {
+          seen.add(identity);
+          values.push(value);
+        }
+      });
+      return values;
     }
     function setupAutocomplete(input, getOptions, onChoose) {
       const wrapper = input.closest('.autocomplete-field, .category-autocomplete');
@@ -1063,7 +1079,7 @@
     }
     function rememberSuggestion(key, value, normalizer) {
       const normalized = normalizer(value);
-      if (!normalized) return;
+      if (normalized.length < 3) return;
       const history = readStored(STORAGE_KEYS.suggestions, {});
       const current = Array.isArray(history[key]) ? history[key] : [];
       const keyOf = (item) => String(item).toLocaleLowerCase('uk-UA');
@@ -1482,8 +1498,9 @@
     });
     const savedForm = readStored(STORAGE_KEYS.form, {});
     $('clientName').value = String(savedForm.clientName ?? $('clientName').value);
-    $('carMake').value = String(savedForm.carMake ?? savedForm.carName ?? '');
-    $('plateNumber').value = String(savedForm.plateNumber ?? '');
+    $('clientName').value = formatClientName($('clientName').value);
+    $('carMake').value = formatUppercase(String(savedForm.carMake ?? savedForm.carName ?? ''));
+    $('plateNumber').value = formatUppercase(String(savedForm.plateNumber ?? ''));
     $('policyDate').value = String(savedForm.policyDate ?? '');
     $('proposalNoteShort').value = String(savedForm.proposalNoteShort ?? $('proposalNoteShort').value);
     $('proposalNoteDetailed').value = String(savedForm.proposalNoteDetailed ?? $('proposalNoteDetailed').value);
@@ -1493,7 +1510,7 @@
     const bindSuggestedField = (id, historyKey, normalize) => {
       const input = $(id);
       input.addEventListener('input', () => { saveForm(); renderGenerated(); });
-      input.addEventListener('blur', () => {
+      input.addEventListener('change', () => {
         input.value = normalize(input.value);
         rememberSuggestion(historyKey, input.value, normalize);
         saveForm();
