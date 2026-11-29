@@ -108,8 +108,18 @@
     .category-input { display: block; width: min(100%, 190px); min-height: 28px; margin: 0 0 2px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; color: #334d4d; background: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
     .category-input:focus { border-color: var(--green); box-shadow: none; }
     .category-control { display: contents; }
-    .category-autocomplete { display: none; position: relative; width: 100%; min-width: 0; }
-    .category-search-input { display: none; }
+    .category-picker { display: none; position: relative; width: 100%; min-width: 0; }
+    .category-picker-trigger { display: flex; width: 100%; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; color: #334d4d; background: #fff; text-align: left; font-size: 12px; font-weight: 650; }
+    .category-picker-trigger::after { content: "⌄"; flex: 0 0 auto; font-size: 18px; line-height: 1; }
+    .category-picker-popup { position: absolute; z-index: 1400; top: calc(100% + 4px); right: 0; width: max(100%, min(360px, calc(100vw - 32px))); padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(24, 56, 58, .2); }
+    .category-picker-popup[hidden] { display: none; }
+    .category-picker-search { position: sticky; top: 0; margin-bottom: 6px; background: #fff; }
+    .category-picker-options { display: grid; max-height: min(48vh, 320px); overflow: auto; gap: 2px; }
+    .category-picker-option { width: 100%; min-height: 38px; padding: 7px 9px; border: 0; border-radius: 5px; color: var(--ink); background: #fff; text-align: left; font-size: 13px; }
+    .category-picker-option:hover, .category-picker-option:focus-visible { background: var(--mint); }
+    .category-picker-option[hidden] { display: none; }
+    .workbench > section.card.category-picker-open { position: relative; z-index: 30; overflow: visible; }
+    .category-picker-open .table-scroll { max-height: none; overflow: visible; }
     .company-logo-slot { display: flex; align-items: center; justify-content: flex-start; width: 120px; height: 36px; margin-top: 3px; overflow: hidden; }
     .company-logo { display: block; width: 112px; height: 32px; object-fit: contain; object-position: left center; }
     .logo-placeholder { display: block; width: 112px; height: 32px; }
@@ -272,11 +282,10 @@
       }
       .offer-table:not(.has-expanded-groups) .collapsed-table-head-row { display: none; }
       .category-control { display: block; min-width: 0; }
-      .category-autocomplete { display: block; }
+      .category-picker { display: block; }
       .company-topline .category-control { flex: 1; width: auto; max-width: none; }
       .collapsed-company .category-control { grid-column: 3; grid-row: 1; width: 100%; }
       .category-control select.category-input { display: none; }
-      .category-control .category-search-input { display: block; width: 100%; min-width: 0; min-height: 32px; padding: 5px 8px; font-size: 12px; font-weight: 600; }
       .table-scroll .offer-table:not(.has-expanded-groups) { min-width: 0; }
       .collapsed-group { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
       .collapsed-company { grid-column: 2; grid-row: 1; grid-template-columns: minmax(95px, 1fr) 64px minmax(72px, 1fr); gap: 4px; }
@@ -861,9 +870,14 @@
     function categorySelectMarkup(offer, extraClass = '') {
       return `<span class="category-control">
         <select class="category-input ${extraClass}" data-group-id="${offer.groupId}" data-field="category" aria-label="Категорія">${categoryOptions(offer.category)}</select>
-        <span class="category-autocomplete">
-          <input class="category-search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-expanded="false" value="${safe(offer.category)}" placeholder="Пошук категорії" data-group-id="${offer.groupId}" data-field="category-search" aria-label="Пошук вікової категорії">
-          <span class="suggestion-menu" role="listbox" hidden></span>
+        <span class="category-picker">
+          <button class="category-picker-trigger" type="button" data-action="open-category-picker" data-group-id="${offer.groupId}" aria-haspopup="listbox" aria-expanded="false">${safe(offer.category || 'Оберіть категорію')}</button>
+          <span class="category-picker-popup" hidden>
+            <input class="category-picker-search" type="search" autocomplete="off" placeholder="Пошук категорії" aria-label="Пошук категорії">
+            <span class="category-picker-options" role="listbox">
+              ${state.categories.map((category) => `<button class="category-picker-option" type="button" role="option" aria-selected="${category === offer.category}" data-action="choose-category" data-group-id="${offer.groupId}" data-category="${safe(category)}">${safe(category)}</button>`).join('')}
+            </span>
+          </span>
         </span>
       </span>`;
     }
@@ -926,14 +940,6 @@
           <td><button class="icon-btn" data-id="${offer.id}" data-action="remove" aria-label="Видалити варіант">×</button></td>
         </tr>`).join('');
       }).join('') : `<tr><td colspan="6" class="empty">Поки немає варіантів від страховиків.</td></tr>`;
-      if (window.matchMedia('(max-width: 960px)').matches) {
-        $('offersBody').querySelectorAll('.category-search-input').forEach((input) => {
-          setupAutocomplete(input, () => state.categories, (value) => {
-            input.value = value;
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-          }, { showAllOnFocus: true, maxResults: Infinity });
-        });
-      }
       if (activeJumpInsurer) {
         $('offersBody').querySelectorAll('tr[data-insurer]').forEach((row) => {
           row.classList.toggle('jump-active', row.dataset.insurer === activeJumpInsurer);
@@ -1239,16 +1245,6 @@
     }
     function handleOfferField(event) {
       const target = event.target;
-      if (target.dataset.field === 'category-search') {
-        if (event.type !== 'change') return;
-        if (state.categories.includes(target.value)) {
-          updateGroup(target.dataset.groupId, 'category', target.value);
-        } else {
-          const current = state.offers.find((offer) => offer.groupId === target.dataset.groupId)?.category || '';
-          target.value = current;
-        }
-        return;
-      }
       const id = Number(target.dataset.id);
       if (target.dataset.action === 'toggle') {
         const offer = state.offers.find((item) => item.id === id);
@@ -1264,8 +1260,31 @@
       if (target.dataset.groupId && target.dataset.field) { updateGroup(target.dataset.groupId, target.dataset.field, target.value); return; }
       if (target.dataset.field) updateOffer(id, target.dataset.field, target.value);
     }
-    $('offersBody').addEventListener('input', handleOfferField);
+    function closeCategoryPickers() {
+      document.querySelectorAll('.category-picker-popup:not([hidden])').forEach((popup) => {
+        popup.hidden = true;
+        popup.closest('.category-picker')?.querySelector('.category-picker-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+      document.querySelectorAll('.category-picker-open').forEach((card) => card.classList.remove('category-picker-open'));
+    }
+    function filterCategoryPicker(popup, query) {
+      const normalizedQuery = query.trim().toLocaleLowerCase('uk-UA');
+      popup.querySelectorAll('.category-picker-option').forEach((option) => {
+        option.hidden = !option.textContent.trim().toLocaleLowerCase('uk-UA').includes(normalizedQuery);
+      });
+    }
+    $('offersBody').addEventListener('input', (event) => {
+      const search = event.target.closest('.category-picker-search');
+      if (search) {
+        filterCategoryPicker(search.closest('.category-picker-popup'), search.value);
+        return;
+      }
+      handleOfferField(event);
+    });
     $('offersBody').addEventListener('change', handleOfferField);
+    $('offersBody').addEventListener('keydown', (event) => {
+      if (event.target.matches('.category-picker-search') && event.key === 'Escape') closeCategoryPickers();
+    });
     $('offersBody').addEventListener('mouseover', (event) => {
       const row = event.target.closest('tr[data-group-key]');
       if (!row || row.contains(event.relatedTarget)) return;
@@ -1321,6 +1340,31 @@
       });
     });
     $('offersBody').addEventListener('click', (event) => {
+      const categoryChoice = event.target.closest('[data-action="choose-category"]');
+      if (categoryChoice) {
+        const { groupId, category } = categoryChoice.dataset;
+        if (state.categories.includes(category)) {
+          updateGroup(groupId, 'category', category);
+          closeCategoryPickers();
+          renderOffers();
+        }
+        return;
+      }
+      const categoryTrigger = event.target.closest('[data-action="open-category-picker"]');
+      if (categoryTrigger) {
+        closeCategoryPickers();
+        const popup = categoryTrigger.closest('.category-picker')?.querySelector('.category-picker-popup');
+        if (popup) {
+          popup.hidden = false;
+          categoryTrigger.setAttribute('aria-expanded', 'true');
+          categoryTrigger.closest('.workbench > section.card')?.classList.add('category-picker-open');
+          const search = popup.querySelector('.category-picker-search');
+          if (search) { search.value = ''; filterCategoryPicker(popup, ''); }
+        }
+        return;
+      }
+      if (event.target.closest('.category-picker-popup')) return;
+      closeCategoryPickers();
       const quickDiscount = event.target.closest('[data-action="quick-discount"]');
       if (quickDiscount) {
         const control = quickDiscount.closest('.discount-control');
@@ -1399,6 +1443,9 @@
       }
       saveOffers();
       render();
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.category-picker')) closeCategoryPickers();
     });
     $('addCustomInsurerBtn').addEventListener('click', () => {
       const nameInput = $('newInsurerName');
