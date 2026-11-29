@@ -73,6 +73,11 @@
     .input-strip .toolbar .btn { min-height: 32px; padding: 5px 8px; font-size: .74rem; white-space: nowrap; }
     .suggestion-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 8px; }
     .suggestion-clear { padding: 2px 0; border: 0; color: var(--muted); background: transparent; font-size: 11px; text-decoration: underline; }
+    .autocomplete-field, .category-autocomplete { position: relative; width: 100%; min-width: 0; }
+    .suggestion-menu { position: absolute; z-index: 1200; top: calc(100% + 4px); left: 0; width: 100%; max-height: min(280px, 42vh); overflow: auto; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(24, 56, 58, .18); }
+    .suggestion-menu[hidden] { display: none; }
+    .suggestion-option { display: block; width: 100%; min-height: 38px; padding: 8px 10px; border: 0; border-radius: 5px; color: var(--ink); background: #fff; text-align: left; font-size: 14px; }
+    .suggestion-option:hover, .suggestion-option.is-active { background: var(--mint); }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .quick-add { display: grid; grid-template-columns: minmax(190px, 1fr) auto; gap: 8px; align-items: end; }
     .custom-insurer-row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto; gap: 10px; align-items: end; padding: 0 12px 12px; }
@@ -103,6 +108,7 @@
     .category-input { display: block; width: min(100%, 190px); min-height: 28px; margin: 0 0 2px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; color: #334d4d; background: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
     .category-input:focus { border-color: var(--green); box-shadow: none; }
     .category-control { display: contents; }
+    .category-autocomplete { display: none; position: relative; width: 100%; min-width: 0; }
     .category-search-input { display: none; }
     .company-logo-slot { display: flex; align-items: center; justify-content: flex-start; width: 120px; height: 36px; margin-top: 3px; overflow: hidden; }
     .company-logo { display: block; width: 112px; height: 32px; object-fit: contain; object-position: left center; }
@@ -266,6 +272,7 @@
       }
       .offer-table:not(.has-expanded-groups) .collapsed-table-head-row { display: none; }
       .category-control { display: block; min-width: 0; }
+      .category-autocomplete { display: block; }
       .company-topline .category-control { flex: 1; width: auto; max-width: none; }
       .collapsed-company .category-control { grid-column: 3; grid-row: 1; width: 100%; }
       .category-control select.category-input { display: none; }
@@ -369,18 +376,24 @@
       <div class="card-body input-row">
         <div class="field">
           <label for="clientName">Клієнт</label>
-          <input id="clientName" type="text" list="clientNameSuggestions" autocomplete="off" placeholder="Наприклад, Олександр" />
-          <datalist id="clientNameSuggestions"></datalist>
+          <div class="autocomplete-field">
+            <input id="clientName" type="text" autocomplete="off" aria-autocomplete="list" aria-expanded="false" placeholder="Наприклад, Олександр" />
+            <div class="suggestion-menu" role="listbox" hidden></div>
+          </div>
         </div>
         <div class="field">
           <label for="carMake">Марка авто</label>
-          <input id="carMake" type="text" list="carMakeSuggestions" autocomplete="off" placeholder="Наприклад, Toyota" />
-          <datalist id="carMakeSuggestions"></datalist>
+          <div class="autocomplete-field">
+            <input id="carMake" type="text" autocomplete="off" aria-autocomplete="list" aria-expanded="false" placeholder="Наприклад, Toyota або Tiguan" />
+            <div class="suggestion-menu" role="listbox" hidden></div>
+          </div>
         </div>
         <div class="field">
           <label for="plateNumber">Держномер</label>
-          <input id="plateNumber" type="text" list="plateSuggestions" autocomplete="off" placeholder="Наприклад, АА1234ВС" />
-          <datalist id="plateSuggestions"></datalist>
+          <div class="autocomplete-field">
+            <input id="plateNumber" type="text" autocomplete="off" aria-autocomplete="list" aria-expanded="false" placeholder="Наприклад, АА1234ВС" />
+            <div class="suggestion-menu" role="listbox" hidden></div>
+          </div>
         </div>
         <div class="field">
           <label for="policyDate">Дата</label>
@@ -525,7 +538,6 @@
     <button class="page-scroll-button" type="button" aria-label="Прокрутити вгору" title="Вгору" data-page-scroll="top">↑</button>
     <button class="page-scroll-button" type="button" aria-label="Прокрутити вниз" title="Вниз" data-page-scroll="bottom">↓</button>
   </nav>
-  <datalist id="ageCategorySuggestions"></datalist>
 
   <script>
     const BASE_INSURERS = [
@@ -849,17 +861,11 @@
     function categorySelectMarkup(offer, extraClass = '') {
       return `<span class="category-control">
         <select class="category-input ${extraClass}" data-group-id="${offer.groupId}" data-field="category" aria-label="Категорія">${categoryOptions(offer.category)}</select>
-        <input class="category-search-input" type="search" list="ageCategorySuggestions" value="${safe(offer.category)}" placeholder="Пошук категорії" data-group-id="${offer.groupId}" data-field="category-search" aria-label="Пошук вікової категорії">
+        <span class="category-autocomplete">
+          <input class="category-search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-expanded="false" value="${safe(offer.category)}" placeholder="Пошук категорії" data-group-id="${offer.groupId}" data-field="category-search" aria-label="Пошук вікової категорії">
+          <span class="suggestion-menu" role="listbox" hidden></span>
+        </span>
       </span>`;
-    }
-    function renderCategorySearchOptions() {
-      const list = $('ageCategorySuggestions');
-      if (!list) return;
-      list.replaceChildren(...state.categories.map((category) => {
-        const option = document.createElement('option');
-        option.value = category;
-        return option;
-      }));
     }
     function discountQuickMarkup() {
       return `<span class="discount-quick" hidden>${[2, 5, 7, 9, 10, 12, 15].map((value) => `<button type="button" data-action="quick-discount" data-discount="${value}" aria-label="Знижка ${value}%">${value}</button>`).join('')}</span>`;
@@ -920,6 +926,14 @@
           <td><button class="icon-btn" data-id="${offer.id}" data-action="remove" aria-label="Видалити варіант">×</button></td>
         </tr>`).join('');
       }).join('') : `<tr><td colspan="6" class="empty">Поки немає варіантів від страховиків.</td></tr>`;
+      if (window.matchMedia('(max-width: 960px)').matches) {
+        $('offersBody').querySelectorAll('.category-search-input').forEach((input) => {
+          setupAutocomplete(input, () => state.categories, (value) => {
+            input.value = value;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        });
+      }
       if (activeJumpInsurer) {
         $('offersBody').querySelectorAll('tr[data-insurer]').forEach((row) => {
           row.classList.toggle('jump-active', row.dataset.insurer === activeJumpInsurer);
@@ -986,20 +1000,65 @@
         proposalNoteDetailed: $('proposalNoteDetailed').value
       });
     }
-    function renderSuggestionLists() {
+    function suggestionValues(key) {
       const history = readStored(STORAGE_KEYS.suggestions, {});
-      const lists = {
-        clientName: $('clientNameSuggestions'),
-        carMake: $('carMakeSuggestions'),
-        plateNumber: $('plateSuggestions')
+      return [...new Set([...(Array.isArray(history[key]) ? history[key] : []), ...(INPUT_SUGGESTIONS[key] || [])])];
+    }
+    function setupAutocomplete(input, getOptions, onChoose) {
+      const wrapper = input.closest('.autocomplete-field, .category-autocomplete');
+      const menu = wrapper?.querySelector('.suggestion-menu');
+      if (!menu || input.dataset.autocompleteReady) return;
+      input.dataset.autocompleteReady = 'true';
+      let visibleOptions = [];
+      let activeIndex = -1;
+      const close = () => {
+        menu.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        activeIndex = -1;
       };
-      Object.entries(lists).forEach(([key, list]) => {
-        const values = [...new Set([...(Array.isArray(history[key]) ? history[key] : []), ...(INPUT_SUGGESTIONS[key] || [])])];
-        list.replaceChildren(...values.map((value) => {
-          const option = document.createElement('option');
-          option.value = value;
-          return option;
-        }));
+      const choose = (value) => {
+        input.value = value;
+        close();
+        if (onChoose) onChoose(value);
+        else input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const render = () => {
+        const query = input.value.trim().toLocaleLowerCase('uk-UA');
+        visibleOptions = [...new Set(getOptions().map((value) => String(value).trim()).filter(Boolean))]
+          .filter((value) => !query || value.toLocaleLowerCase('uk-UA').includes(query))
+          .slice(0, 12);
+        activeIndex = -1;
+        menu.innerHTML = visibleOptions.map((value, index) => `<button class="suggestion-option" type="button" role="option" aria-selected="false" data-suggestion-index="${index}">${safe(value)}</button>`).join('');
+        menu.hidden = !visibleOptions.length;
+        input.setAttribute('aria-expanded', String(!menu.hidden));
+      };
+      input.addEventListener('focus', () => {
+        if (input.dataset.field === 'category-search') input.select();
+        render();
+      });
+      input.addEventListener('input', render);
+      input.addEventListener('blur', () => window.setTimeout(close, 140));
+      input.addEventListener('keydown', (event) => {
+        if (menu.hidden) return;
+        if (event.key === 'Escape') { close(); return; }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const step = event.key === 'ArrowDown' ? 1 : -1;
+          activeIndex = (activeIndex + step + visibleOptions.length) % visibleOptions.length;
+          menu.querySelectorAll('.suggestion-option').forEach((option, index) => {
+            option.classList.toggle('is-active', index === activeIndex);
+            option.setAttribute('aria-selected', String(index === activeIndex));
+          });
+        } else if (event.key === 'Enter' && activeIndex >= 0) {
+          event.preventDefault();
+          choose(visibleOptions[activeIndex]);
+        }
+      });
+      menu.addEventListener('pointerdown', (event) => {
+        const option = event.target.closest('[data-suggestion-index]');
+        if (!option) return;
+        event.preventDefault();
+        choose(visibleOptions[Number(option.dataset.suggestionIndex)]);
       });
     }
     function rememberSuggestion(key, value, normalizer) {
@@ -1010,7 +1069,6 @@
       const keyOf = (item) => String(item).toLocaleLowerCase('uk-UA');
       history[key] = [normalized, ...current.filter((item) => keyOf(item) !== keyOf(normalized))].slice(0, 40);
       writeStored(STORAGE_KEYS.suggestions, history);
-      renderSuggestionLists();
     }
 
     function renderTexts() {
@@ -1023,7 +1081,6 @@
       renderTexts();
     }
     function renderCategoryManager() {
-      renderCategorySearchOptions();
       $('categoryList').innerHTML = state.categories.map((category, index) => `
         <div class="category-row">
           <input type="text" value="${safe(category)}" data-category-index="${index}" aria-label="Вікова категорія ${index + 1}">
@@ -1095,7 +1152,6 @@
       if (index < 0 || index >= state.categories.length) return;
       const previous = state.categories[index];
       state.categories[index] = value;
-      renderCategorySearchOptions();
       if (previous && value && previous !== value) {
         state.offers.forEach((offer) => {
           if (offer.category === previous) {
@@ -1431,7 +1487,9 @@
     $('policyDate').value = String(savedForm.policyDate ?? '');
     $('proposalNoteShort').value = String(savedForm.proposalNoteShort ?? $('proposalNoteShort').value);
     $('proposalNoteDetailed').value = String(savedForm.proposalNoteDetailed ?? $('proposalNoteDetailed').value);
-    renderSuggestionLists();
+    setupAutocomplete($('clientName'), () => suggestionValues('clientName'));
+    setupAutocomplete($('carMake'), () => suggestionValues('carMake'));
+    setupAutocomplete($('plateNumber'), () => suggestionValues('plateNumber'));
     const bindSuggestedField = (id, historyKey, normalize) => {
       const input = $(id);
       input.addEventListener('input', () => { saveForm(); renderGenerated(); });
@@ -1449,7 +1507,6 @@
     $('policyDate').addEventListener('change', () => { saveForm(); renderGenerated(); });
     $('clearSuggestionsBtn').addEventListener('click', () => {
       writeStored(STORAGE_KEYS.suggestions, {});
-      renderSuggestionLists();
     });
     $('proposalNoteShort').addEventListener('input', () => { saveForm(); renderTexts(); });
     $('proposalNoteDetailed').addEventListener('input', () => { saveForm(); renderTexts(); });
