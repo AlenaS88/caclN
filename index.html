@@ -715,6 +715,32 @@
     const createDefaultOffers = () => DEFAULT_GROUPS
       .filter(([insurer]) => !initialRemovedInsurers.includes(insurer))
       .flatMap(([insurer, category, amount, discounts], index) => createGroup(insurer, category, amount, discounts, `default-${index}`));
+    function ensurePermanentInsurerGroups() {
+      const keptGroups = new Map();
+      const permanentInsurers = new Set();
+      state.offers = state.offers.filter((offer) => {
+        if (offer.isDynamic) return true;
+        if (!keptGroups.has(offer.groupId)) {
+          const keep = !permanentInsurers.has(offer.insurer);
+          keptGroups.set(offer.groupId, keep);
+          if (keep) permanentInsurers.add(offer.insurer);
+        }
+        return keptGroups.get(offer.groupId);
+      });
+      const addPermanentGroup = (insurer, category, amount, discounts, key) => {
+        if (state.removedInsurers.includes(insurer) || permanentInsurers.has(insurer)) return;
+        let groupKey = key;
+        while (state.offers.some((offer) => offer.groupKey === groupKey)) groupKey = `${key}-${nextGroupId++}`;
+        state.offers.push(...createGroup(insurer, category, amount, discounts, groupKey));
+        permanentInsurers.add(insurer);
+      };
+      DEFAULT_GROUPS.forEach(([insurer, category, amount, discounts], index) => {
+        addPermanentGroup(insurer, category, amount, discounts, `default-${index}`);
+      });
+      state.customInsurers.forEach((item) => {
+        addPermanentGroup(item.name, state.categories[0] || '', null, [2, 7, 9], item.groupKey);
+      });
+    }
     state = {
       categories: normalizedCategories(),
       insurerOrder: normalizedInsurerOrder(),
@@ -753,17 +779,7 @@
     });
     nextId = Math.max(0, ...state.offers.map((offer) => offer.id)) + 1;
     nextGroupId = Math.max(0, ...state.offers.map((offer) => Number(String(offer.groupId).replace(/\D/g, '')) || 0)) + 1;
-    const keptDefaultInsurers = new Set();
-    const keptDefaultGroups = new Map();
-    state.offers = state.offers.filter((offer) => {
-      if (offer.isDynamic) return true;
-      if (!keptDefaultGroups.has(offer.groupId)) {
-        const keepGroup = !keptDefaultInsurers.has(offer.insurer);
-        keptDefaultGroups.set(offer.groupId, keepGroup);
-        if (keepGroup) keptDefaultInsurers.add(offer.insurer);
-      }
-      return keptDefaultGroups.get(offer.groupId);
-    });
+    ensurePermanentInsurerGroups();
     const savedGroupAmounts = new Map();
     state.offers.forEach((offer) => {
       if (!savedGroupAmounts.has(offer.groupId) && offer.amount !== null && offer.amount !== '') {
@@ -849,6 +865,7 @@
     }
     function deleteGroupMarkup(group) {
       const offer = group.offers[0];
+      if (!group.offers.length || !group.offers.every((item) => item.isDynamic)) return '';
       return `<button class="delete-group-btn" type="button" data-action="delete-group" data-group-key="${safe(offer.groupKey)}" aria-label="Видалити підблок ${safe(offer.insurer)}" title="Видалити підблок">×</button>`;
     }
     function groupToolsMarkup(group, collapsed) {
@@ -1024,15 +1041,16 @@
       }
       const values = [];
       const seen = new Set();
-      const pinned = key === 'clientName' ? ['Андрій'] : [];
-      [...pinned, ...cleanHistory, ...presetSuggestions].forEach((value) => {
+      [...cleanHistory, ...presetSuggestions].forEach((value) => {
         const identity = value.toLocaleLowerCase('uk-UA');
         if (value.length >= 3 && !seen.has(identity)) {
           seen.add(identity);
           values.push(value);
         }
       });
-      return values;
+      return key === 'clientName'
+        ? values.sort(new Intl.Collator('uk-UA', { sensitivity: 'base' }).compare)
+        : values;
     }
     function setupAutocomplete(input, getOptions, onChoose, { showAllOnFocus = false, maxResults = 12 } = {}) {
       const wrapper = input.closest('.autocomplete-field, .category-autocomplete');
@@ -1066,7 +1084,7 @@
         if (input.dataset.field === 'category-search') input.select();
         render(showAllOnFocus);
       });
-      input.addEventListener('input', render);
+      input.addEventListener('input', () => render(false));
       input.addEventListener('blur', () => window.setTimeout(close, 140));
       input.addEventListener('keydown', (event) => {
         if (menu.hidden) return;
@@ -1352,8 +1370,12 @@
       }
       const categoryTrigger = event.target.closest('[data-action="open-category-picker"]');
       if (categoryTrigger) {
-        closeCategoryPickers();
         const popup = categoryTrigger.closest('.category-picker')?.querySelector('.category-picker-popup');
+        if (popup && !popup.hidden) {
+          closeCategoryPickers();
+          return;
+        }
+        closeCategoryPickers();
         if (popup) {
           popup.hidden = false;
           categoryTrigger.setAttribute('aria-expanded', 'true');
@@ -1412,7 +1434,7 @@
       const deleteGroupButton = event.target.closest('[data-action="delete-group"]');
       if (deleteGroupButton) {
         const group = groupedOffers().find((item) => item.offers[0]?.groupKey === deleteGroupButton.dataset.groupKey);
-        if (!group) return;
+        if (!group || !group.offers.length || !group.offers.every((offer) => offer.isDynamic)) return;
         const groupKey = group.offers[0].groupKey;
         state.offers = state.offers.filter((offer) => offer.groupId !== group.id);
         state.variantOrder = state.variantOrder.filter((key) => key !== groupKey);
@@ -1436,6 +1458,7 @@
       const button = event.target.closest('[data-action="remove"]');
       if (!button) return;
       const removedOffer = state.offers.find((offer) => offer.id === Number(button.dataset.id));
+      if (!removedOffer) return;
       state.offers = state.offers.filter((offer) => offer.id !== Number(button.dataset.id));
       if (removedOffer && !state.offers.some((offer) => offer.groupId === removedOffer.groupId)) {
         state.variantOrder = state.variantOrder.filter((groupKey) => groupKey !== removedOffer.groupKey);
@@ -1692,6 +1715,9 @@
           isDynamic: Boolean(offer?.isDynamic) || isLegacyDynamic
         };
       }).filter((offer) => offer.insurer && allowed.has(offer.insurer) && offer.insurer !== 'ТАТАТАТА');
+      nextId = Math.max(0, ...state.offers.map((offer) => offer.id)) + 1;
+      nextGroupId = Math.max(0, ...state.offers.map((offer) => Number(String(offer.groupId).replace(/\D/g, '')) || 0)) + 1;
+      ensurePermanentInsurerGroups();
       state.variantOrder = state.variantOrder.filter((key) => state.offers.some((offer) => offer.groupKey === key));
       nextId = Math.max(0, ...state.offers.map((offer) => offer.id)) + 1;
       nextGroupId = Math.max(0, ...state.offers.map((offer) => Number(String(offer.groupId).replace(/\D/g, '')) || 0)) + 1;
