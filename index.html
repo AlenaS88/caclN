@@ -60,8 +60,8 @@
     .btn.secondary { color: var(--green-dark); background: var(--mint); }
     .btn.light { color: var(--ink); border: 1px solid var(--line); background: white; box-shadow: none; }
     .btn.danger { color: #8f3929; background: #fff0e9; }
-    .input-strip { margin-bottom: 10px; }
-    .input-strip .card-head { background: #fff; }
+    .input-strip { position: relative; z-index: 20; overflow: visible; margin-bottom: 10px; }
+    .input-strip .card-head { border-radius: var(--radius) var(--radius) 0 0; background: #fff; }
     .input-strip .card-head { min-height: 38px; padding: 7px 12px; }
     .input-strip .card-head h2 { font-size: .92rem; }
     .input-strip .card-body { padding: 9px 12px; }
