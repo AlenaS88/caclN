@@ -65,12 +65,14 @@
     .input-strip .card-head { min-height: 38px; padding: 7px 12px; }
     .input-strip .card-head h2 { font-size: .92rem; }
     .input-strip .card-body { padding: 9px 12px; }
-    .input-row { display: grid; grid-template-columns: minmax(190px, 1.4fr) minmax(120px, .75fr) minmax(128px, .8fr) auto; gap: 8px; align-items: end; }
+    .input-row { display: grid; grid-template-columns: minmax(190px, 1.4fr) repeat(3, minmax(110px, .8fr)) auto; gap: 8px; align-items: end; }
     .input-row .toolbar { align-self: end; }
     .input-strip label { font-size: 9px; }
     .input-strip input { min-height: 32px; padding: 5px 8px; font-size: .82rem; }
     .input-strip .toolbar { gap: 5px; }
     .input-strip .toolbar .btn { min-height: 32px; padding: 5px 8px; font-size: .74rem; white-space: nowrap; }
+    .suggestion-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 8px; }
+    .suggestion-clear { padding: 2px 0; border: 0; color: var(--muted); background: transparent; font-size: 11px; text-decoration: underline; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .quick-add { display: grid; grid-template-columns: minmax(190px, 1fr) auto; gap: 8px; align-items: end; }
     .custom-insurer-row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto; gap: 10px; align-items: end; padding: 0 12px 12px; }
@@ -100,6 +102,8 @@
     .company-name { display: block; color: var(--green-dark); font-size: .86rem; line-height: 1.12; }
     .category-input { display: block; width: min(100%, 190px); min-height: 28px; margin: 0 0 2px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; color: #334d4d; background: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
     .category-input:focus { border-color: var(--green); box-shadow: none; }
+    .category-control { display: contents; }
+    .category-search-input { display: none; }
     .company-logo-slot { display: flex; align-items: center; justify-content: flex-start; width: 120px; height: 36px; margin-top: 3px; overflow: hidden; }
     .company-logo { display: block; width: 112px; height: 32px; object-fit: contain; object-position: left center; }
     .logo-placeholder { display: block; width: 112px; height: 32px; }
@@ -261,6 +265,11 @@
         gap: 8px;
       }
       .offer-table:not(.has-expanded-groups) .collapsed-table-head-row { display: none; }
+      .category-control { display: block; min-width: 0; }
+      .company-topline .category-control { flex: 1; width: auto; max-width: none; }
+      .collapsed-company .category-control { grid-column: 3; grid-row: 1; width: 100%; }
+      .category-control select.category-input { display: none; }
+      .category-control .category-search-input { display: block; width: 100%; min-width: 0; min-height: 32px; padding: 5px 8px; font-size: 12px; font-weight: 600; }
       .table-scroll .offer-table:not(.has-expanded-groups) { min-width: 0; }
       .collapsed-group { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
       .collapsed-company { grid-column: 2; grid-row: 1; grid-template-columns: minmax(95px, 1fr) 64px minmax(72px, 1fr); gap: 4px; }
@@ -360,11 +369,18 @@
       <div class="card-body input-row">
         <div class="field">
           <label for="clientName">Клієнт</label>
-          <input id="clientName" type="text" placeholder="Наприклад, Олександр" />
+          <input id="clientName" type="text" list="clientNameSuggestions" autocomplete="off" placeholder="Наприклад, Олександр" />
+          <datalist id="clientNameSuggestions"></datalist>
         </div>
         <div class="field">
-          <label for="carName">Авто</label>
-          <input id="carName" type="text" placeholder="Марка, модель" />
+          <label for="carMake">Марка авто</label>
+          <input id="carMake" type="text" list="carMakeSuggestions" autocomplete="off" placeholder="Наприклад, Toyota" />
+          <datalist id="carMakeSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label for="plateNumber">Держномер</label>
+          <input id="plateNumber" type="text" list="plateSuggestions" autocomplete="off" placeholder="Наприклад, АА1234ВС" />
+          <datalist id="plateSuggestions"></datalist>
         </div>
         <div class="field">
           <label for="policyDate">Дата</label>
@@ -378,6 +394,10 @@
           <input id="importDataInput" type="file" accept="application/json,.json" hidden />
           <button class="btn danger" id="resetAllBtn">Скинути</button>
         </div>
+      </div>
+      <div class="suggestion-actions">
+        <span class="hint">Ваші попередні введення зберігаються лише в цьому браузері.</span>
+        <button class="suggestion-clear" id="clearSuggestionsBtn" type="button">Очистити історію підказок</button>
       </div>
     </section>
 
@@ -505,6 +525,7 @@
     <button class="page-scroll-button" type="button" aria-label="Прокрутити вгору" title="Вгору" data-page-scroll="top">↑</button>
     <button class="page-scroll-button" type="button" aria-label="Прокрутити вниз" title="Вниз" data-page-scroll="bottom">↓</button>
   </nav>
+  <datalist id="ageCategorySuggestions"></datalist>
 
   <script>
     const BASE_INSURERS = [
@@ -568,7 +589,39 @@
       customInsurers: 'policy-calculator-custom-insurers',
       removedInsurers: 'policy-calculator-removed-insurers',
       signature: 'policy-calculator-signature',
-      form: 'policy-calculator-form'
+      form: 'policy-calculator-form',
+      suggestions: 'policy-calculator-input-suggestions'
+    };
+    const INPUT_SUGGESTIONS = {
+      clientName: ['Олександр', 'Андрій', 'Артем', 'Богдан', 'Василь', 'Віктор', 'Володимир', 'Дмитро', 'Іван', 'Максим', 'Михайло', 'Назар', 'Олег', 'Павло', 'Роман', 'Сергій', 'Тарас', 'Юрій', 'Ярослав', 'Анастасія', 'Анна', 'Валентина', 'Вікторія', 'Галина', 'Дарина', 'Ірина', 'Катерина', 'Лариса', 'Людмила', 'Марія', 'Наталія', 'Оксана', 'Олена', 'Світлана', 'Софія', 'Тетяна', 'Юлія'],
+      carMake: [
+        'Toyota', 'Volkswagen', 'Skoda', 'Renault', 'BMW', 'Mercedes-Benz', 'Audi', 'Ford', 'Hyundai', 'Kia', 'Nissan', 'Mazda', 'Opel', 'Honda', 'Peugeot', 'Citroen', 'Volvo', 'Lexus', 'Mitsubishi', 'Subaru', 'Suzuki', 'Chevrolet', 'Porsche', 'Tesla', 'Fiat', 'Dacia', 'Jeep', 'Land Rover', 'Chery', 'Geely', 'ЗАЗ', 'Богдан',
+        'Volkswagen Tiguan', 'Volkswagen Golf', 'Volkswagen Passat', 'Volkswagen Touareg', 'Volkswagen Polo', 'Volkswagen T-Roc',
+        'Toyota RAV4', 'Toyota Corolla', 'Toyota Camry', 'Toyota Yaris', 'Toyota C-HR', 'Toyota Land Cruiser', 'Toyota Hilux',
+        'Skoda Octavia', 'Skoda Fabia', 'Skoda Superb', 'Skoda Kodiaq', 'Skoda Karoq', 'Skoda Kamiq',
+        'Renault Megane', 'Renault Duster', 'Renault Captur', 'Renault Clio', 'Renault Arkana', 'Renault Kangoo',
+        'BMW X1', 'BMW X3', 'BMW X5', 'BMW X6', 'BMW 3 Series', 'BMW 5 Series',
+        'Mercedes-Benz A-Class', 'Mercedes-Benz C-Class', 'Mercedes-Benz E-Class', 'Mercedes-Benz GLC', 'Mercedes-Benz GLE', 'Mercedes-Benz Sprinter',
+        'Audi A3', 'Audi A4', 'Audi A6', 'Audi Q3', 'Audi Q5', 'Audi Q7',
+        'Ford Focus', 'Ford Fiesta', 'Ford Kuga', 'Ford Puma', 'Ford Mondeo', 'Ford Transit',
+        'Hyundai Tucson', 'Hyundai Santa Fe', 'Hyundai Kona', 'Hyundai i30', 'Hyundai Elantra',
+        'Kia Sportage', 'Kia Sorento', 'Kia Ceed', 'Kia Rio', 'Kia Niro',
+        'Nissan Qashqai', 'Nissan X-Trail', 'Nissan Juke', 'Nissan Leaf',
+        'Mazda CX-5', 'Mazda CX-3', 'Mazda CX-30', 'Mazda 3', 'Mazda 6',
+        'Opel Astra', 'Opel Corsa', 'Opel Mokka', 'Opel Insignia', 'Opel Grandland',
+        'Honda CR-V', 'Honda Civic', 'Honda HR-V', 'Honda Jazz',
+        'Peugeot 208', 'Peugeot 308', 'Peugeot 2008', 'Peugeot 3008', 'Peugeot 5008', 'Peugeot Partner',
+        'Citroen C3', 'Citroen C4', 'Citroen C5 Aircross', 'Citroen Berlingo',
+        'Volvo XC40', 'Volvo XC60', 'Volvo XC90', 'Volvo V60',
+        'Lexus RX', 'Lexus NX', 'Lexus ES', 'Lexus UX',
+        'Mitsubishi Outlander', 'Mitsubishi ASX', 'Mitsubishi L200',
+        'Subaru Forester', 'Subaru Outback', 'Subaru XV', 'Suzuki Vitara', 'Suzuki SX4', 'Suzuki Swift',
+        'Chevrolet Cruze', 'Chevrolet Aveo', 'Chevrolet Captiva', 'Porsche Cayenne', 'Porsche Macan', 'Porsche Panamera',
+        'Tesla Model 3', 'Tesla Model Y', 'Tesla Model S', 'Tesla Model X',
+        'Fiat 500', 'Fiat Tipo', 'Fiat Doblo', 'Dacia Logan', 'Dacia Sandero', 'Dacia Duster',
+        'Jeep Compass', 'Jeep Cherokee', 'Jeep Renegade', 'Land Rover Range Rover', 'Land Rover Discovery', 'Land Rover Defender',
+        'Chery Tiggo 4', 'Chery Tiggo 7', 'Chery Tiggo 8', 'Geely Atlas', 'Geely Coolray', 'Geely Monjaro'
+      ]
     };
     const LOGOS = {
       'СК «Євроінс Україна»': 'assets/logos/EUROINS.svg',
@@ -794,7 +847,19 @@
       return options.map((option) => `<option value="${safe(option)}" ${option === value ? 'selected' : ''}>${safe(option)}</option>`).join('');
     }
     function categorySelectMarkup(offer, extraClass = '') {
-      return `<select class="category-input ${extraClass}" data-group-id="${offer.groupId}" data-field="category" aria-label="Категорія">${categoryOptions(offer.category)}</select>`;
+      return `<span class="category-control">
+        <select class="category-input ${extraClass}" data-group-id="${offer.groupId}" data-field="category" aria-label="Категорія">${categoryOptions(offer.category)}</select>
+        <input class="category-search-input" type="search" list="ageCategorySuggestions" value="${safe(offer.category)}" placeholder="Пошук категорії" data-group-id="${offer.groupId}" data-field="category-search" aria-label="Пошук вікової категорії">
+      </span>`;
+    }
+    function renderCategorySearchOptions() {
+      const list = $('ageCategorySuggestions');
+      if (!list) return;
+      list.replaceChildren(...state.categories.map((category) => {
+        const option = document.createElement('option');
+        option.value = category;
+        return option;
+      }));
     }
     function discountQuickMarkup() {
       return `<span class="discount-quick" hidden>${[2, 5, 7, 9, 10, 12, 15].map((value) => `<button type="button" data-action="quick-discount" data-discount="${value}" aria-label="Знижка ${value}%">${value}</button>`).join('')}</span>`;
@@ -870,8 +935,8 @@
     }
     function buildTexts() {
       const selected = selectedOffers();
-      const client = $('clientName').value.trim() || 'клієнте';
-      const car = $('carName').value.trim() || '[Авто]';
+      const client = formatClientName($('clientName').value) || 'клієнте';
+      const car = [formatUppercase($('carMake').value), formatUppercase($('plateNumber').value)].filter(Boolean).join(', ') || '[Авто]';
       const date = formatDateForText($('policyDate').value) || '[Дата]';
       const greeting = client === 'клієнте' ? 'Для клієнта' : `Добрий день, ${client}`;
       const contractSentence = `Пропоную оформити договір страхування на ${car} з ${date}.`;
@@ -901,15 +966,53 @@
       return year && month && day ? `${day}.${month}.${year}` : value;
     }
 
+    function formatClientName(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('uk-UA')
+        .replace(/(^|[\s-])([\p{L}])/gu, (_, boundary, letter) => boundary + letter.toLocaleUpperCase('uk-UA'));
+    }
+    function formatUppercase(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('uk-UA');
+    }
     function saveForm() {
+      const carMake = $('carMake').value;
+      const plateNumber = $('plateNumber').value;
       writeStored(STORAGE_KEYS.form, {
         clientName: $('clientName').value,
-        carName: $('carName').value,
+        carName: [carMake, plateNumber].filter(Boolean).join(', '),
+        carMake,
+        plateNumber,
         policyDate: $('policyDate').value,
         proposalNoteShort: $('proposalNoteShort').value,
         proposalNoteDetailed: $('proposalNoteDetailed').value
       });
     }
+    function renderSuggestionLists() {
+      const history = readStored(STORAGE_KEYS.suggestions, {});
+      const lists = {
+        clientName: $('clientNameSuggestions'),
+        carMake: $('carMakeSuggestions'),
+        plateNumber: $('plateSuggestions')
+      };
+      Object.entries(lists).forEach(([key, list]) => {
+        const values = [...new Set([...(Array.isArray(history[key]) ? history[key] : []), ...(INPUT_SUGGESTIONS[key] || [])])];
+        list.replaceChildren(...values.map((value) => {
+          const option = document.createElement('option');
+          option.value = value;
+          return option;
+        }));
+      });
+    }
+    function rememberSuggestion(key, value, normalizer) {
+      const normalized = normalizer(value);
+      if (!normalized) return;
+      const history = readStored(STORAGE_KEYS.suggestions, {});
+      const current = Array.isArray(history[key]) ? history[key] : [];
+      const keyOf = (item) => String(item).toLocaleLowerCase('uk-UA');
+      history[key] = [normalized, ...current.filter((item) => keyOf(item) !== keyOf(normalized))].slice(0, 40);
+      writeStored(STORAGE_KEYS.suggestions, history);
+      renderSuggestionLists();
+    }
+
     function renderTexts() {
       const texts = buildTexts();
       $('textShort').value = texts.short;
@@ -920,6 +1023,7 @@
       renderTexts();
     }
     function renderCategoryManager() {
+      renderCategorySearchOptions();
       $('categoryList').innerHTML = state.categories.map((category, index) => `
         <div class="category-row">
           <input type="text" value="${safe(category)}" data-category-index="${index}" aria-label="Вікова категорія ${index + 1}">
@@ -991,6 +1095,7 @@
       if (index < 0 || index >= state.categories.length) return;
       const previous = state.categories[index];
       state.categories[index] = value;
+      renderCategorySearchOptions();
       if (previous && value && previous !== value) {
         state.offers.forEach((offer) => {
           if (offer.category === previous) {
@@ -1048,6 +1153,16 @@
     }
     function handleOfferField(event) {
       const target = event.target;
+      if (target.dataset.field === 'category-search') {
+        if (event.type !== 'change') return;
+        if (state.categories.includes(target.value)) {
+          updateGroup(target.dataset.groupId, 'category', target.value);
+        } else {
+          const current = state.offers.find((offer) => offer.groupId === target.dataset.groupId)?.category || '';
+          target.value = current;
+        }
+        return;
+      }
       const id = Number(target.dataset.id);
       if (target.dataset.action === 'toggle') {
         const offer = state.offers.find((item) => item.id === id);
@@ -1311,14 +1426,31 @@
     });
     const savedForm = readStored(STORAGE_KEYS.form, {});
     $('clientName').value = String(savedForm.clientName ?? $('clientName').value);
-    $('carName').value = String(savedForm.carName ?? '');
+    $('carMake').value = String(savedForm.carMake ?? savedForm.carName ?? '');
+    $('plateNumber').value = String(savedForm.plateNumber ?? '');
     $('policyDate').value = String(savedForm.policyDate ?? '');
     $('proposalNoteShort').value = String(savedForm.proposalNoteShort ?? $('proposalNoteShort').value);
     $('proposalNoteDetailed').value = String(savedForm.proposalNoteDetailed ?? $('proposalNoteDetailed').value);
-    $('clientName').addEventListener('input', () => { saveForm(); renderGenerated(); });
-    $('carName').addEventListener('input', () => { saveForm(); renderGenerated(); });
+    renderSuggestionLists();
+    const bindSuggestedField = (id, historyKey, normalize) => {
+      const input = $(id);
+      input.addEventListener('input', () => { saveForm(); renderGenerated(); });
+      input.addEventListener('blur', () => {
+        input.value = normalize(input.value);
+        rememberSuggestion(historyKey, input.value, normalize);
+        saveForm();
+        renderGenerated();
+      });
+    };
+    bindSuggestedField('clientName', 'clientName', formatClientName);
+    bindSuggestedField('carMake', 'carMake', formatUppercase);
+    bindSuggestedField('plateNumber', 'plateNumber', formatUppercase);
     $('policyDate').addEventListener('input', () => { saveForm(); renderGenerated(); });
     $('policyDate').addEventListener('change', () => { saveForm(); renderGenerated(); });
+    $('clearSuggestionsBtn').addEventListener('click', () => {
+      writeStored(STORAGE_KEYS.suggestions, {});
+      renderSuggestionLists();
+    });
     $('proposalNoteShort').addEventListener('input', () => { saveForm(); renderTexts(); });
     $('proposalNoteDetailed').addEventListener('input', () => { saveForm(); renderTexts(); });
     $('signatureText').value = state.signature;
@@ -1338,7 +1470,8 @@
       saveVariantOrder();
       saveOffers();
       $('clientName').value = '';
-      $('carName').value = '';
+      $('carMake').value = '';
+      $('plateNumber').value = '';
       $('policyDate').value = '';
       $('proposalNoteShort').value = 'Пропоную оформити поліс за найвигіднішим варіантом:';
       $('proposalNoteDetailed').value = 'Пропоную розглянути такі варіанти страхування:';
@@ -1367,7 +1500,9 @@
         },
         form: {
           clientName: $('clientName').value,
-          carName: $('carName').value,
+          carName: [$('carMake').value, $('plateNumber').value].filter(Boolean).join(', '),
+          carMake: $('carMake').value,
+          plateNumber: $('plateNumber').value,
           policyDate: $('policyDate').value,
           proposalNoteShort: $('proposalNoteShort').value,
           proposalNoteDetailed: $('proposalNoteDetailed').value
@@ -1435,7 +1570,8 @@
       writeStored(STORAGE_KEYS.customInsurers, state.customInsurers);
       writeStored(STORAGE_KEYS.signature, state.signature);
       $('clientName').value = String(payload.form?.clientName || '');
-      $('carName').value = String(payload.form?.carName || '');
+      $('carMake').value = String(payload.form?.carMake ?? payload.form?.carName ?? '');
+      $('plateNumber').value = String(payload.form?.plateNumber || '');
       $('policyDate').value = String(payload.form?.policyDate || '');
       $('proposalNoteShort').value = String(payload.form?.proposalNoteShort || '');
       $('proposalNoteDetailed').value = String(payload.form?.proposalNoteDetailed || '');
