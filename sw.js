@@ -1,4 +1,4 @@
-const CACHE_NAME = 'policy-calculator-v14';
+const CACHE_NAME = 'policy-calculator-v17';
 const APP_SHELL = [
   './',
   './index.html',

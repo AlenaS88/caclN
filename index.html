@@ -300,6 +300,7 @@
     }
     @media (max-width: 780px) {
       .shell { padding: 0 8px 20px; }
+      input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
       .hero { align-items: center; margin: 0 -8px 8px; padding: 7px 12px; }
       .workbench, .summary-column, .input-row, .quick-add, .custom-insurer-row { display: grid; grid-template-columns: 1fr; }
       .input-row .field:first-child { grid-column: auto; }
@@ -1066,9 +1067,14 @@
       };
       const choose = (value) => {
         input.value = value;
-        close();
+        const normalizedValue = value.trim().toLocaleLowerCase('uk-UA');
+        const hasMoreSpecificOptions = getOptions().some((option) =>
+          String(option).trim().toLocaleLowerCase('uk-UA').startsWith(`${normalizedValue} `)
+        );
         if (onChoose) onChoose(value);
         else input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (hasMoreSpecificOptions) render(false);
+        else close();
       };
       const render = (showAll = false) => {
         const query = showAll ? '' : input.value.trim().toLocaleLowerCase('uk-UA');
